@@ -3,8 +3,6 @@
 import { Fragment, useEffect, useRef, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
-import { IlloSvg } from '@/components/illustration/IlloSvg';
-import { backgroundsPosterCoffeeHills } from '@/components/illustration/illo-data';
 import { Icon } from '../Icon';
 import { HeroFlow } from '../hero/HeroFlow';
 import {
@@ -12,9 +10,6 @@ import {
   type Bowl, type BowlColors, type RevealColors,
 } from './bowl';
 import './herob.css';
-
-/** Set to a photo URL to replace the coffee-hills landscape in the dark split. */
-export const SPLIT_PHOTO_SRC: string | undefined = undefined;
 
 const AV = ['#F4A261', '#E76F51', '#2A9D8F', '#264653', '#8E7DBE'];
 type Part = string | { hl: string } | null; // null = <br>
@@ -62,7 +57,7 @@ export function HeroBowl() {
     const el = root.current;
     if (!el) return;
     const $ = <T extends HTMLElement>(sel: string) => el.querySelector<T>(sel);
-    const hero = $('.hb-hero')!, stmt = $('#stmt')!, split = $('.hb-split')!, h2 = $('#h2')!, row = $('.hb-split .row')!, img = $('.hb-split .img')!;
+    const hero = $('.hb-hero')!, stmt = $('#stmt')!;
     const atmo = document.getElementById('atmo')!;
     const canvas = document.getElementById('bg') as HTMLCanvasElement;
     const ctx = canvas.getContext('2d')!;
@@ -75,13 +70,11 @@ export function HeroBowl() {
     const colors: BowlColors = { white: [255, 255, 255], lilac: cssHex(cs, '--glow-bowl-lilac', '#E4DAFF'), cyan };
     const accent = cssHex(cs, '--glow-accent', '#7C4DFF'), hl = cssHex(cs, '--glow-hl', '#7A5AF0');
     const ink = cssHex(cs, '--on-surface', '#071130');
-    const dark: RevealColors = { final: [255, 255, 255], hl, accent: cssHex(cs, '--glow-accent-cyan', '#C4B5FD'), ghost: cssHex(cs, '--glow-ghost', '#5c6f92') };
     const light: RevealColors = { final: ink, hl, accent, ghost: [255, 255, 255] };
 
-    const cH1 = collectChars($('#h1')!), cSt = collectChars(stmt), cH2 = collectChars(h2);
+    const cH1 = collectChars($('#h1')!), cSt = collectChars(stmt);
     const h1p = (p: number) => paintChars(cH1, p, 0.35, light);
     const stp = (p: number) => paintChars(cSt, p, 0.16, light);
-    const h2p = (p: number) => paintChars(cH2, p, 0.35, dark);
 
     let aspect = innerWidth / innerHeight;
     let cur: Bowl = { ...bowlTarget(0) };
@@ -97,15 +90,14 @@ export function HeroBowl() {
     if (rm) {
       el.classList.add('hb-rm');
       hero.classList.add('hb-ready');
-      h1p(1); stp(1); h2p(1);
-      row.classList.add('in');
+      h1p(1); stp(1);
       draw(null);
       const onResize = () => { aspect = innerWidth / innerHeight; draw(null); };
       addEventListener('resize', onResize);
       return () => { removeEventListener('resize', onResize); el.classList.remove('hb-rm'); };
     }
 
-    h1p(0); stp(0); h2p(0);
+    h1p(0); stp(0);
     draw(null);
 
     let splitOff = 0;
@@ -113,12 +105,13 @@ export function HeroBowl() {
       aspect = innerWidth / innerHeight;
       const off = hero.getBoundingClientRect().top + scrollY;
       el.style.setProperty('--hb-top', `${Math.max(0, off)}px`);
-      splitOff = split.getBoundingClientRect().top + scrollY;
+      const st = el.querySelector<HTMLElement>('.statement');
+      splitOff = (st ? st.getBoundingClientRect().bottom : innerHeight * 3) + scrollY;
     };
     measure();
 
     let raf = 0, running = false, solidStopped = false, introStart = -1, introDone = false, hidden = document.hidden;
-    let y = scrollY, q = y / innerHeight, navOn = false, rowOn = false;
+    let y = scrollY, q = y / innerHeight, navOn = false;
     const win = window as unknown as { __bowlFrames?: number };
     win.__bowlFrames = 0;
 
@@ -168,11 +161,6 @@ export function HeroBowl() {
       stp(p);
       const on = p > 0.4;
       if (on !== navOn) { navOn = on; nav?.classList.toggle('on', on); }
-      const top = splitOff - y;
-      h2p(clamp((0.8 - top / ih) / 0.65));
-      const rIn = clamp((0.8 - top / ih) / 0.65) > 0.92;
-      if (rIn !== rowOn) { rowOn = rIn; row.classList.toggle('in', rIn); }
-      img.style.transform = `scale(${(1.08 - 0.08 * clamp(1 - top / ih)).toFixed(4)})`;
       if (!running && introDone && (!solidStopped || q < 1.43)) start();
     };
     let ticking = false;
@@ -250,22 +238,6 @@ export function HeroBowl() {
         </div>
       </section>
 
-      <section className="hb-split">
-        <div className="l">
-          <h2 id="h2"><Split parts={[t('landing.heroB.splitTitle1'), null, t('landing.heroB.splitTitle2')]} /></h2>
-          <div className="row">
-            <h3>{t('landing.heroB.rowTitle')}</h3>
-            <p><b>{t('landing.heroB.rowLead')}</b>{' '}{t('landing.heroB.rowBody')}</p>
-          </div>
-        </div>
-        <div className="r">
-          <div className="img">
-            {SPLIT_PHOTO_SRC
-              ? <img src={SPLIT_PHOTO_SRC} alt={t('landing.heroB.imgAlt')} />
-              : <IlloSvg data={backgroundsPosterCoffeeHills} title={t('landing.heroB.imgAlt')} preserveAspectRatio="xMidYMid slice" />}
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
