@@ -32,18 +32,6 @@ html[data-hero='a'] .hb, html[data-hero='a'] .atmo { display: none; }
 #stmt { position: absolute; top: 41.5vh; left: 0; right: 0; margin: 0; text-align: center; font-weight: 400; font-size: clamp(20px, 2.8vw, 42px); line-height: 1.16; letter-spacing: -0.03em; white-space: nowrap; will-change: transform; color: var(--on-surface); }
 
 /* dark split */
-.hb-split { --gut: 4.2vw; position: relative; z-index: 2; background: var(--glow-panel); color: #fff; min-height: 100vh; display: grid; grid-template-columns: 58.3% 41.7%; }
-.hb-split .l { position: relative; padding-left: var(--gut); min-width: 0; }
-.hb-split .l::before { content: ''; position: absolute; left: var(--gut); top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.12); }
-.landing .hb-split h2 { color: #fff; font-weight: 400; font-size: clamp(32px, 3.15vw, 48px); line-height: 1.08; letter-spacing: -0.03em; margin: 0; padding: 21vh 0 0 6.2vw; }
-.hb-split .row { margin-top: 6.4vh; border-top: 1px solid rgba(255,255,255,.12); display: grid; grid-template-columns: 1fr 1.05fr; gap: 24px; padding: 3vh 6vw 0 6.2vw; opacity: 0; transform: translateY(14px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
-.hb-split .row.in { opacity: 1; transform: none; }
-.landing .hb-split h3 { color: #fff; font-weight: 400; font-size: clamp(17px, 1.4vw, 21px); margin: 0; }
-.hb-split .row p { margin: 0; font-size: clamp(13px, 1.1vw, 16px); line-height: 1.38; color: rgba(255,255,255,.5); max-width: 20em; }
-.hb-split .row p b { color: #fff; font-weight: 500; }
-.hb-split .r { position: relative; overflow: hidden; }
-.hb-split .img { position: absolute; inset: 0; transform-origin: 50% 60%; will-change: transform; }
-.hb-split .img svg, .hb-split .img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* nav CTA emphasis once the statement is revealing */
 .site-nav .nav-cta .btn { transition: box-shadow .4s var(--ease), transform .4s var(--ease); }
@@ -61,10 +49,6 @@ html[data-hero='a'] .hb, html[data-hero='a'] .atmo { display: none; }
   .hb-flow .hf { height: 250px; margin-top: 0; }
   #stmt { white-space: normal; font-size: 23px; max-width: 15em; margin: 0 auto; padding: 0 16px; box-sizing: content-box; }
   #stmt br { display: none; }
-  .hb-split { grid-template-columns: 1fr; grid-template-rows: auto 70vh; --gut: 16px; }
-  .landing .hb-split h2 { padding: 16vh 0 0 6vw; }
-  .hb-split .row { grid-template-columns: 1fr; padding: 3vh 6vw 6vh; gap: 12px; }
-  .hb-split .r { min-height: 70vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -72,6 +56,7 @@ html[data-hero='a'] .hb, html[data-hero='a'] .atmo { display: none; }
   .statement { height: auto; margin-top: 0; padding: 12vh 0; }
   .statement .pin { position: static; height: auto; }
   #stmt { position: static; transform: none !important; }
-  .hb-split .row { opacity: 1; transform: none; transition: none; }
-  .hb-split .img { transform: none !important; }
 }
+
+/* No dark split after the statement any more: fade the solid glow into the page background. */
+.statement::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38vh; background: linear-gradient(to bottom, rgba(248, 248, 252, 0), var(--bg, #F8F8FC) 85%); pointer-events: none; z-index: 2; }
