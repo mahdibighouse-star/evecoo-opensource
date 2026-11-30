@@ -46,7 +46,7 @@ final class AppTest extends TestCase
         App::setRoutes(null);
         $r = $this->req('GET', '/api/definitely-not-a-route-' . bin2hex(random_bytes(4)));
         self::assertSame(404, $r->status);
-        self::assertSame(['error' => 'not_found', 'message' => I18n::t('en', 'errors.notFound')], self::body($r));
+        self::assertSame(['error' => 'not_found', 'message' => I18n::t('fr', 'errors.notFound')], self::body($r));
         self::assertSame('application/json; charset=utf-8', $r->headers['Content-Type']);
     }
 
@@ -64,7 +64,7 @@ final class AppTest extends TestCase
         $r = $this->req('DELETE', '/api/echo');
         self::assertSame(405, $r->status);
         self::assertSame('method_not_allowed', self::body($r)['error']);
-        self::assertSame('This action is not supported.', self::body($r)['message']);
+        self::assertSame(I18n::t('fr', 'errors.methodNotAllowed'), self::body($r)['message']);
         self::assertSame('POST, GET', $r->headers['Allow']);
         self::assertSame('GET', $this->req('POST', '/api/boom')->headers['Allow']);
     }
@@ -95,7 +95,7 @@ final class AppTest extends TestCase
             $json = (string) json_encode($r->data);
             self::assertStringNotContainsString('secret', $json);
             self::assertStringNotContainsString('passwd', $json);
-            self::assertSame(['error' => 'internal', 'message' => I18n::t('en', 'errors.internal')], self::body($r));
+            self::assertSame(['error' => 'internal', 'message' => I18n::t('fr', 'errors.internal')], self::body($r));
         }
     }
 
@@ -104,9 +104,9 @@ final class AppTest extends TestCase
         $r = $this->req('GET', '/api/validate');
         self::assertSame(400, $r->status);
         self::assertSame('validation_error', self::body($r)['error']);
-        self::assertSame('"name" must be text between 1 and 5 characters long.', self::body($r)['message']);
+        self::assertSame(I18n::t('fr', 'errors.validation.string', ['field' => 'name', 'min' => 1, 'max' => 5]), self::body($r)['message']);
         $nf = $this->req('GET', '/api/notfound', null, null, ['Cookie' => 'locale=zz', 'Accept-Language' => '../../etc']);
-        self::assertSame(I18n::t('en', 'errors.notFound'), self::body($nf)['message']);
+        self::assertSame(I18n::t('fr', 'errors.notFound'), self::body($nf)['message']);
     }
 
     public function testJsonBodies(): void
@@ -122,7 +122,7 @@ final class AppTest extends TestCase
             $r = $this->rawReq('POST', '/api/echo', $raw);
             self::assertSame(400, $r->status, $raw);
             self::assertSame('validation_error', self::body($r)['error']);
-            self::assertSame(I18n::t('en', 'errors.invalidJson'), self::body($r)['message']);
+            self::assertSame(I18n::t('fr', 'errors.invalidJson'), self::body($r)['message']);
         }
     }
 

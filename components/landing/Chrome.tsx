@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
 import { Wordmark } from './Logo';
 import { Icon } from './Icon';
+import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 
 const LINKS = [
   ['features', '#features'],
@@ -34,6 +35,7 @@ export function SiteNav({ announce = true }: { announce?: boolean }) {
               <a key={k} href={`/${href}`}>{t(`nav.${k}`)}</a>
             ))}
           </nav>
+          <LocaleSwitcher className="nav-locale" />
           <div className="nav-cta">
             <Link href="/login" className="nav-login">{t('nav.login')}</Link>
             <Link href="/signup" className="btn btn-sm">{t('nav.start')}</Link>

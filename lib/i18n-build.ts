@@ -1,7 +1,7 @@
 // Build-time only (uses fs). Never import from client components.
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_LOCALE, type Catalog } from './i18n';
+import { DEFAULT_LOCALE, FALLBACK_LOCALE, type Catalog } from './i18n';
 
 const dir = () => path.join(process.cwd(), 'messages');
 
@@ -15,7 +15,7 @@ export function availableLocales(): string[] {
   } catch {
     list = [];
   }
-  if (!list.includes(DEFAULT_LOCALE)) list.push(DEFAULT_LOCALE);
+  for (const l of [DEFAULT_LOCALE, FALLBACK_LOCALE]) if (!list.includes(l)) list.push(l);
   return list.sort();
 }
 
@@ -28,7 +28,8 @@ export function getMessages(locale: string): Catalog {
       return {};
     }
   };
-  const en = read(DEFAULT_LOCALE);
-  if (locale === DEFAULT_LOCALE || !availableLocales().includes(locale)) return en;
-  return { ...en, ...read(locale) };
+  // en is the complete fallback catalog; every other locale is merged over it key by key.
+  const en = read(FALLBACK_LOCALE);
+  const l = availableLocales().includes(locale) ? locale : DEFAULT_LOCALE;
+  return l === FALLBACK_LOCALE ? en : { ...en, ...read(l) };
 }

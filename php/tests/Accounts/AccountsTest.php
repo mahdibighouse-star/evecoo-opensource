@@ -146,11 +146,13 @@ final class AccountsTest extends TestCase
             self::assertSame(I18n::t($locale, 'defaults.cardName'), $b['card_name']);
             self::assertSame(I18n::t($locale, 'defaults.reward'), $b['card_reward']);
         }
-        // Accept-Language is used too; an unknown language falls back to en.
-        $r = $this->signup(['email' => 'xx@b.com'], ['Accept-Language' => 'xx-YY,xx;q=0.9']);
-        $b = Db::one('SELECT locale, card_name FROM businesses WHERE id = ?', [self::body($r)['businessId']]);
-        self::assertSame('en', $b['locale']);
-        self::assertSame('Stamp card', $b['card_name']);
+        // No cookie: French, whatever Accept-Language says.
+        foreach (['xx-YY,xx;q=0.9', 'en-GB,en;q=0.9'] as $n => $al) {
+            $r = $this->signup(['email' => "al$n@b.com"], ['Accept-Language' => $al]);
+            $b = Db::one('SELECT locale, card_name FROM businesses WHERE id = ?', [self::body($r)['businessId']]);
+            self::assertSame('fr', $b['locale']);
+            self::assertSame('Carte de fidélité', $b['card_name']);
+        }
     }
 
     public function testLoginRoute(): void
