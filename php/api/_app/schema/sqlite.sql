@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS businesses (
   id TEXT NOT NULL PRIMARY KEY,
   name TEXT NOT NULL,
-  locale TEXT NOT NULL DEFAULT 'en',
+  locale TEXT NOT NULL DEFAULT 'fr',
   card_name TEXT NOT NULL,
   card_reward TEXT NOT NULL,
   stamps_required INTEGER NOT NULL DEFAULT 10 CHECK (stamps_required BETWEEN 0 AND 255),

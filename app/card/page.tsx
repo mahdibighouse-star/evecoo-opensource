@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import StampCard from '@/components/StampCard';
 import s from './card.module.css';
+import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useT } from '@/components/I18nProvider';
 import { formatDate } from '@/lib/i18n';
 import { useRouteId } from '@/lib/route-id';
@@ -76,6 +77,7 @@ export default function CardPage() {
 
   return (
     <main className={s.page}>
+      <div className="locale-dock"><LocaleSwitcher /></div>
       <div className={s.col}>
         <h1 className={s.greet}>{t('cardPage.greeting', { name: view.customerName })}</h1>
         <p className={s.tag}>{t('cardPage.tagline')}</p>

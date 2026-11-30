@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useT } from '@/components/I18nProvider';
+import { intlLocale } from '@/lib/i18n';
 import { Icon } from '../Icon';
 import { SectionHead } from '../Features';
 import { useTween } from '../features/useTicker';
@@ -123,7 +124,7 @@ export function ProblemB() {
   const [p0, setP0] = useState(40);
   const [p1, setP1] = useState(65);
   const eur = (n: number, o: Intl.NumberFormatOptions = {}) => {
-    try { return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, ...o }).format(n); } catch { return `€${Math.round(n)}`; }
+    try { return new Intl.NumberFormat(intlLocale(locale), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, ...o }).format(n); } catch { return `€${Math.round(n)}`; }
   };
   const fmt = (n: number) => eur(n);
   const compact = (n: number) => (n === 0 ? eur(0) : eur(n, { notation: 'compact', maximumFractionDigits: 1 }));

@@ -8,7 +8,9 @@ defined('EVECOO') || exit;
 /** Port of the server half of main:lib/i18n.ts. Catalogs: _app/messages/ (bundle) or the repo's messages/ (dev/tests). */
 final class I18n
 {
-    public const DEFAULT_LOCALE = 'en';
+    /** French is the official/default language; en is the complete per-key fallback catalog. */
+    public const DEFAULT_LOCALE = 'fr';
+    public const FALLBACK_LOCALE = 'en';
 
     private static ?array $locales = null;
     /** @var array<string,array<string,string>> */
@@ -22,7 +24,7 @@ final class I18n
         return is_dir($bundled) ? $bundled : dirname(__DIR__, 4) . '/messages';
     }
 
-    /** Sorted locale codes discovered from file names (always includes 'en'). */
+    /** Sorted locale codes discovered from file names (always includes 'fr' and 'en'). */
     public static function locales(): array
     {
         if (self::$locales !== null) return self::$locales;
@@ -30,17 +32,20 @@ final class I18n
         foreach (scandir(self::dir()) ?: [] as $f) {
             if (preg_match('/^([A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*)\.json$/D', $f, $m) === 1) $list[] = $m[1];
         }
-        if (!in_array(self::DEFAULT_LOCALE, $list, true)) $list[] = self::DEFAULT_LOCALE;
+        foreach ([self::DEFAULT_LOCALE, self::FALLBACK_LOCALE] as $l) {
+            if (!in_array($l, $list, true)) $list[] = $l;
+        }
         sort($list, SORT_STRING);
         return self::$locales = $list;
     }
 
-    /** en merged with the locale's catalog; unknown locales give en. Only discovered locales touch the filesystem. */
+    /** en (complete fallback) merged with the locale's catalog; unknown locales give the default (fr). Only discovered locales touch the filesystem. */
     public static function messages(string $locale): array
     {
+        if (!in_array($locale, self::locales(), true)) $locale = self::DEFAULT_LOCALE;
         if (isset(self::$merged[$locale])) return self::$merged[$locale];
-        $en = self::catalog(self::DEFAULT_LOCALE);
-        if ($locale === self::DEFAULT_LOCALE || !in_array($locale, self::locales(), true)) return $en;
+        $en = self::catalog(self::FALLBACK_LOCALE);
+        if ($locale === self::FALLBACK_LOCALE) return $en;
         return self::$merged[$locale] = array_merge($en, self::catalog($locale));
     }
 
@@ -61,32 +66,12 @@ final class I18n
         }, $text);
     }
 
-    /** cookie `locale`, then Accept-Language (q-sorted; exact then base tag), then en. */
-    public static function resolve(?string $cookie, ?string $acceptLanguage): string
+    /** Explicit `locale` cookie, else fr. Accept-Language is deliberately ignored (no auto-switch to English). */
+    public static function resolve(?string $cookie, ?string $acceptLanguage = null): string
     {
         if ($cookie !== null && $cookie !== '') {
             $m = self::match($cookie);
             if ($m !== null) return $m;
-        }
-        if ($acceptLanguage !== null && $acceptLanguage !== '') {
-            $tags = [];
-            foreach (explode(',', $acceptLanguage) as $part) {
-                $params = explode(';', trim($part));
-                $tag = array_shift($params);
-                $q = 1.0;
-                foreach ($params as $p) {
-                    if (preg_match('/^\s*q=([\d.]+)/', $p, $qm) === 1) {
-                        $q = is_numeric($qm[1]) ? (float) $qm[1] : NAN;
-                        break;
-                    }
-                }
-                if ($tag !== '' && $tag !== '*' && $q > 0) $tags[] = ['tag' => $tag, 'q' => $q];
-            }
-            usort($tags, static fn (array $a, array $b): int => $b['q'] <=> $a['q']);
-            foreach ($tags as $t) {
-                $m = self::match($t['tag']);
-                if ($m !== null) return $m;
-            }
         }
         return self::DEFAULT_LOCALE;
     }

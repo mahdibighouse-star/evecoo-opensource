@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/I18nProvider';
+import { formatNumber } from '@/lib/i18n';
 import { LogoMark } from '../Logo';
 import { Icon } from '../Icon';
 import { SectionHead } from '../Features';
@@ -34,7 +35,7 @@ const TEAM = [
 ];
 
 export function DashPreviewB() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { ref, tick, active } = useTicker(2000);
   const [tab, setTab] = useState<Tab>('stats');
   const [series, setSeries] = useState(SEED);
@@ -65,7 +66,7 @@ export function DashPreviewB() {
   }, [tick]);
 
   const cV = useTween(customers), sV = useTween(stamps), rV = useTween(redeemed);
-  const nf = new Intl.NumberFormat('en-US');
+  const nf = { format: (n: number) => formatNumber(locale, n) };
   const max = Math.max(100, ...series);
   const { d, last } = curve(series, max);
   const stats: [string, string, string][] = [
@@ -158,7 +159,7 @@ export function DashPreviewB() {
 }
 
 function Composer({ customers }: { customers: number }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [text, setText] = useState(() => t('landing.dashb.msg.text'));
   const [phase, setPhase] = useState<'idle' | 'sending' | 'done'>('idle');
   const [sent, setSent] = useState<string[]>([]);
@@ -190,7 +191,7 @@ function Composer({ customers }: { customers: number }) {
         <label className="vh" htmlFor="dbb-text">{t('landing.dashb.msg.label')}</label>
         <textarea id="dbb-text" value={text} maxLength={140} rows={3} disabled={phase !== 'idle'} onChange={(e) => setText(e.target.value)} />
         <div className="dbb-comp-foot">
-          <span className="dbb-rcpt"><Icon name="star" size={14} /><span>{t('landing.dashb.msg.to')}: <b>{new Intl.NumberFormat('en-US').format(total)}</b> {t('landing.dashb.msg.customers')}</span></span>
+          <span className="dbb-rcpt"><Icon name="star" size={14} /><span>{t('landing.dashb.msg.to')}: <b>{formatNumber(locale, total)}</b> {t('landing.dashb.msg.customers')}</span></span>
           {phase === 'done'
             ? <button type="button" className="btn btn-lg dbb-send" onClick={() => { setPhase('idle'); setP(0); }}>{t('landing.dashb.msg.again')}</button>
             : <button type="button" className="btn btn-lg dbb-send" disabled={phase === 'sending' || !text.trim()} onClick={() => { setP(0); setPhase('sending'); }}>
@@ -199,7 +200,7 @@ function Composer({ customers }: { customers: number }) {
         </div>
         <div className={`dbb-deliver ${phase}`} aria-live="polite">
           <span className="bar"><u style={{ width: `${p * 100}%` }} /></span>
-          <span className="lbl">{phase === 'idle' ? '' : phase === 'sending' ? `${new Intl.NumberFormat('en-US').format(delivered)} / ${new Intl.NumberFormat('en-US').format(total)}` : t('landing.dashb.msg.delivered', { n: new Intl.NumberFormat('en-US').format(total) })}</span>
+          <span className="lbl">{phase === 'idle' ? '' : phase === 'sending' ? `${formatNumber(locale, delivered)} / ${formatNumber(locale, total)}` : t('landing.dashb.msg.delivered', { n: formatNumber(locale, total) })}</span>
         </div>
       </div>
       <div className="dp-peak dbb-phone">
@@ -207,7 +208,7 @@ function Composer({ customers }: { customers: number }) {
         <div className="dbb-bubbles">
           {sent.length === 0 && <p className="dbb-empty">{t('landing.dashb.msg.sub')}</p>}
           {sent.map((m, i) => (
-            <div key={i} className="dbb-bub"><span className="av"><LogoMark size={22} /></span><p>{m}</p><small>{t('landing.dashb.msg.delivered', { n: new Intl.NumberFormat('en-US').format(total) })}</small></div>
+            <div key={i} className="dbb-bub"><span className="av"><LogoMark size={22} /></span><p>{m}</p><small>{t('landing.dashb.msg.delivered', { n: formatNumber(locale, total) })}</small></div>
           ))}
           {phase === 'sending' && <div className="dbb-bub fly" aria-hidden="true"><span className="av"><LogoMark size={22} /></span><p>{text}</p></div>}
         </div>
