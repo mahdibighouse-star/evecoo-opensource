@@ -5,9 +5,6 @@ import { useT } from '@/components/I18nProvider';
 import { Icon } from './Icon';
 import { LogoMark } from './Logo';
 import { SectionHead } from './Features';
-import { IlloSvg } from '@/components/illustration/IlloSvg';
-import { scenesCounterStand, scenesParcel } from '@/components/illustration/illo-data';
-import { QrPoster } from './QrPoster';
 import './p8.css';
 
 function Ticks() {
@@ -24,10 +21,17 @@ export function Service() {
       <div className="svc">
         <article className="scard s-post" data-reveal>
           <span className="free"><Icon name="check_circle" size={20} fill />{t('landing.svc.post')}</span>
-          <div className="stand-scene">
-            <IlloSvg data={scenesCounterStand} className="stand-art illo-lift" />
-            <div className="stand-poster"><QrPoster /></div>
-            <IlloSvg data={scenesParcel} className="parcel-art illo-lift" />
+          <div className="stand-photo">
+            <img
+              src="/images/service-stand.webp"
+              srcSet="/images/service-stand-582.webp 582w, /images/service-stand.webp 1164w"
+              sizes="(max-width: 960px) 90vw, 380px"
+              width={1164}
+              height={1351}
+              loading="lazy"
+              decoding="async"
+              alt={t('landing.svc.standAlt')}
+            />
           </div>
           <div className="stxt"><h3>{t('landing.svc.shipTitle')}</h3><p>{t('landing.svc.shipBody')}</p></div>
         </article>

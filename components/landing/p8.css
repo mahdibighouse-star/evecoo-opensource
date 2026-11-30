@@ -60,3 +60,7 @@
   .logo-set { flex-wrap: wrap; justify-content: center; gap: 24px 40px; }
   .logo-marquee { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* Service: owner-supplied product photo of the QR table stand */
+.stand-photo { width: 100%; max-width: 400px; margin: 40px auto 0; }
+.stand-photo img { display: block; width: 100%; height: auto; }
