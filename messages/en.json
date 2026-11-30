@@ -726,5 +726,6 @@
   "landing.svcb.s4.body": "Your guests scan, add the card to their phone and collect their first stamp.",
   "landing.svcb.parcel": "Your parcel on its way",
   "landing.svcb.formDone": "Account created",
-  "landing.svcb.stamp": "+1 stamp"
+  "landing.svcb.stamp": "+1 stamp",
+  "landing.svc.standAlt": "QR table stand on a café counter with a Biome stamp-card poster, a latte and a Biome parcel"
 }
