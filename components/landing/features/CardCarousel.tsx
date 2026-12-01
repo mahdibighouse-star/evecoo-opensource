@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { LogoMark } from '../Logo';
 import { WalletPass } from '../WalletPass';
 import { PASSES } from '../passes';
@@ -11,12 +12,13 @@ import { mod, useTicker } from './useTicker';
 export type CarouselCopy = { how: string; prev: string; next: string; goto: string };
 
 export function CardCarousel({ copy }: { copy: CarouselCopy }) {
-  const { ref, tick, setTick } = useTicker(2600);
+  const [flipped, setFlipped] = useState(false);
+  const { ref, tick, setTick } = useTicker(2600, flipped);
   const N = PASSES.length;
   const biz = useBiz();
   const bizIdx = biz ? PASSES.findIndex((p) => p.slug === biz.pass) : -1;
   const idx = bizIdx >= 0 ? bizIdx : mod(tick, N);
-  const go = (to: number) => { setBiz(null); setTick(to); };
+  const go = (to: number) => { setBiz(null); setFlipped(false); setTick(to); };
   return (
     <div className="fx-car fx-visual" ref={ref}>
       <IlloSvg data={backgroundsCardStudio} className="fx-bg" preserveAspectRatio="xMidYMid slice" />
@@ -26,7 +28,7 @@ export function CardCarousel({ copy }: { copy: CarouselCopy }) {
           const state = rel === 0 ? 'on' : rel < 0 ? 'prev' : 'next';
           return (
             <div key={p.slug} className={`fx-wc ${state}`} aria-hidden={rel !== 0}>
-              <WalletPass pass={p} />
+              <WalletPass pass={p} rich chips={false} inactive={rel !== 0} flipped={rel === 0 && flipped} onFlipChange={setFlipped} />
             </div>
           );
         })}
@@ -42,7 +44,7 @@ export function CardCarousel({ copy }: { copy: CarouselCopy }) {
       </div>
       <div className="fx-dots">
         {PASSES.map((p, i) => (
-          <button key={p.slug} type="button" aria-label={[copy.goto, p.name].join(' ')} className={i === idx ? 'on' : ''} onClick={() => { setBiz(null); setTick(i); }} />
+          <button key={p.slug} type="button" aria-label={[copy.goto, p.name].join(' ')} className={i === idx ? 'on' : ''} onClick={() => go(i)} />
         ))}
       </div>
     </div>
