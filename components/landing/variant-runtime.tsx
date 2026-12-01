@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
 import { SECTIONS } from './variants';
 import './variants.css';
@@ -110,6 +111,7 @@ export function ComparePanel() {
             </span>
           </div>
         ))}
+        <Link href="/compare/" className="cmp-link">{t('variants.openCompare')} &rarr;</Link>
         {multi.length > 1 && (
           <div className="cmp-row cmp-all" role="group" aria-label={t('variants.all')}>
             <span>{t('variants.all')}</span>

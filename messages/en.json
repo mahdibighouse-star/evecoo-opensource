@@ -727,5 +727,13 @@
   "landing.svcb.parcel": "Your parcel on its way",
   "landing.svcb.formDone": "Account created",
   "landing.svcb.stamp": "+1 stamp",
-  "landing.svc.standAlt": "QR table stand on a café counter with a Biome stamp-card poster, a latte and a Biome parcel"
+  "landing.svc.standAlt": "QR table stand on a café counter with a Biome stamp-card poster, a latte and a Biome parcel",
+  "compare.title": "Compare versions",
+  "compare.sub": "Every section that comes in several versions, side by side and live.",
+  "compare.allB": "All on B",
+  "compare.current": "Current (A)",
+  "compare.new": "New (B)",
+  "compare.open": "Open full screen",
+  "compare.back": "Back to the site",
+  "variants.openCompare": "Compare side by side"
 }
