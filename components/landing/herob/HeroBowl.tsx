@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
 import { Icon } from '../Icon';
 import { HeroFlow } from '../hero/HeroFlow';
+import { IlloSvg } from '@/components/illustration/IlloSvg';
+import { backgroundsHeroField } from '@/components/illustration/illo-data';
 import {
   GW, GH, INTRO_START, DEFAULT_COLORS, bowlTarget, paintBowl, collectChars, paintChars, clamp, smooth, hex,
   type Bowl, type BowlColors, type RevealColors,
@@ -45,6 +47,10 @@ export function BowlAtmo() {
     </div>
   );
 }
+
+/* The scroll table in bowl.ts is fitted to the old long statement; the statement now finishes at q~1.2, so the
+   glow runs on a faster clock and still floods (table q=1.43) before the message completes. */
+const GLOW_K = 1.3;
 
 const cssHex = (cs: CSSStyleDeclaration, name: string, fb: string) => hex(cs.getPropertyValue(name).trim() || fb);
 
@@ -153,15 +159,15 @@ export function HeroBowl() {
       y = scrollY; // read once
       const ih = innerHeight;
       q = y / ih;
-      tgt = bowlTarget(q);
+      tgt = bowlTarget(q * GLOW_K);
       hero.style.opacity = String(Math.round((1 - smooth((q - 0.1) / 0.55)) * 1000) / 1000);
-      const s = clamp((q - 0.69) / 0.74);
+      const s = clamp((q - 0.2) / 0.75);
       stmt.style.transform = `translateY(${(0.205 * (1 - s) * (1 - s) * ih).toFixed(1)}px)`;
-      const p = clamp((q - 0.56) / 2.03);
+      const p = clamp((q - 0.25) / 0.95);
       stp(p);
       const on = p > 0.4;
       if (on !== navOn) { navOn = on; nav?.classList.toggle('on', on); }
-      if (!running && introDone && (!solidStopped || q < 1.43)) start();
+      if (!running && introDone && (!solidStopped || q * GLOW_K < 1.43)) start();
     };
     let ticking = false;
     const onScrollRaf = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; onScroll(); }); };
@@ -216,6 +222,7 @@ export function HeroBowl() {
             <i className="sep" /> <span>{t('landing.hero.note2')}</span>
           </p>
         </div>
+        <IlloSvg data={backgroundsHeroField} className="hb-field" preserveAspectRatio="xMidYMid slice" />
         <div className="hb-flow hb-fu" style={d('.95s')}>
           <HeroFlow
             bare

@@ -727,5 +727,13 @@
   "landing.svcb.parcel": "Votre colis est en route",
   "landing.svcb.formDone": "Compte créé",
   "landing.svcb.stamp": "+1 tampon",
-  "landing.svc.standAlt": "Présentoir à code QR sur un comptoir de café avec une affiche de carte de fidélité Biome, un latte et un colis Biome"
+  "landing.svc.standAlt": "Présentoir à code QR sur un comptoir de café avec une affiche de carte de fidélité Biome, un latte et un colis Biome",
+  "compare.title": "Comparer les versions",
+  "compare.sub": "Chaque section qui existe en plusieurs versions, côte à côte, en direct.",
+  "compare.allB": "Tout en B",
+  "compare.current": "Actuel (A)",
+  "compare.new": "Nouveau (B)",
+  "compare.open": "Ouvrir en plein écran",
+  "compare.back": "Retour au site",
+  "variants.openCompare": "Comparer côte à côte"
 }
