@@ -6,11 +6,13 @@ import { useEffect, useRef, useState } from 'react';
  * Ticks while the element is on screen, the tab is visible and the user does not prefer
  * reduced motion. With reduced motion it never ticks, so tick stays 0 (a static, complete state).
  */
-export function useTicker(ms: number) {
+export function useTicker(ms: number, paused = false) {
   const ref = useRef<HTMLDivElement>(null);
   const [tick, setTick] = useState(0);
   const [active, setActive] = useState(false);
   const [seen, setSeen] = useState(false);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   useEffect(() => {
     const el = ref.current;
@@ -19,7 +21,7 @@ export function useTicker(ms: number) {
     let visible = false;
     let id: number | undefined;
     const sync = () => {
-      const run = visible && !document.hidden && !mq.matches;
+      const run = visible && !document.hidden && !mq.matches && !pausedRef.current;
       setActive(run);
       if (run && id === undefined) id = window.setInterval(() => setTick((t) => t + 1), ms);
       else if (!run && id !== undefined) { window.clearInterval(id); id = undefined; }
@@ -34,7 +36,7 @@ export function useTicker(ms: number) {
       mq.removeEventListener('change', sync);
       if (id !== undefined) window.clearInterval(id);
     };
-  }, [ms]);
+  }, [ms, paused]);
 
   return { ref, tick, setTick, active, seen };
 }
