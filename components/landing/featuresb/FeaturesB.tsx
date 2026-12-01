@@ -67,6 +67,7 @@ export function FeaturesB() {
 
   // stamp-pop on colour/icon changes is handled by StampGrid; the pass wrapper gets a short "bump" via key-less class toggle
   const [bump, setBump] = useState(0);
+  const [flipped, setFlipped] = useState(false);
   useEffect(() => { setBump((b) => b + 1); }, [color, stamp, count]);
 
   return (
@@ -111,10 +112,11 @@ export function FeaturesB() {
         </div>
 
         <div className="fb-stage fcard" data-reveal>
-          <div className="fb-pass" role="img" aria-label={t('landing.featb.previewLabel')}>
+          <div className="fb-pass">
             <div className="fb-pass-in" key={bump}>
-              <WalletPass pass={pass} filled={pass.current} required={count} holder="Max Mustermann" reward={rewardShown} />
+              <WalletPass pass={pass} filled={pass.current} required={count} holder="Max Mustermann" reward={rewardShown} rich ariaLabel={t('landing.featb.previewLabel')} flipped={flipped} onFlipChange={setFlipped} />
             </div>
+            <button type="button" className="fb-flipdemo" onClick={() => setFlipped((v) => !v)} aria-pressed={flipped}>{t(flipped ? 'landing.featb.flipDemoBack' : 'landing.featb.flipDemo')}</button>
           </div>
 
           <div className="fb-phone-col">
