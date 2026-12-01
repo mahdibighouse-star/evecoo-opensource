@@ -44,3 +44,6 @@ Result: no open high-severity finding. Four issues fixed (tests in `php/tests/Co
 2. Put the config at `<parent of public_html>/evecoo-config.php` (e.g. `/home/uXXX/domains/<domain>/evecoo-config.php`), not in `api/_app/`. Strong generated DB password.
 3. Keep `ip_header => null`. Only if a proxy/CDN sits in front and `REMOTE_ADDR` turns out to be the proxy's address (all clients would then share one bucket) set it to that proxy's header (`HTTP_CF_CONNECTING_IP` for Cloudflare), and only if the origin cannot be reached around the proxy.
 4. Enable SSL and "Force HTTPS" in hPanel (HSTS is only sent over HTTPS). Confirm after deploy: `curl -sI https://<domain>/` shows `Content-Security-Policy`, and `https://<domain>/api/_app/config.sample.php` is 403/404 JSON, not PHP source.
+
+## Update: framing policy relaxed for /compare/
+`deploy/htaccess.root` now sends `X-Frame-Options: SAMEORIGIN` and CSP `frame-ancestors 'self'` (previously `DENY` / `'none'`) so the internal `/compare/` page can embed same-origin previews of each section. Third-party sites still cannot frame the site. Revert to `DENY` / `'none'` when `/compare/` is removed before public launch. Note: on the Hostinger Agency CDN `.htaccess` headers are not applied, so this file documents intent; the PHP page wrappers do not set frame headers.
