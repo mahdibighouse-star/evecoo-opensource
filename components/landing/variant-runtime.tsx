@@ -112,6 +112,7 @@ export function ComparePanel() {
           </div>
         ))}
         <Link href="/compare/" className="cmp-link">{t('variants.openCompare')} &rarr;</Link>
+        <Link href="/version2/" className="cmp-link">{t('variants.openV2')} &rarr;</Link>
         {multi.length > 1 && (
           <div className="cmp-row cmp-all" role="group" aria-label={t('variants.all')}>
             <span>{t('variants.all')}</span>

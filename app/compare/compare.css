@@ -6,6 +6,7 @@
 .cp-main { max-width: 1440px; margin: 0 auto; padding: 40px 24px 96px; }
 .cp-head { text-align: center; margin-bottom: 40px; }
 .cp-head h1 { font-size: clamp(28px, 3.4vw, 44px); letter-spacing: -0.03em; margin: 0 0 10px; }
+.cp-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .cp-head p { color: var(--muted); margin: 0 auto 20px; max-width: 560px; }
 .cp-row { padding: 28px 0 8px; border-top: 1px solid #EEF0F8; }
 .cp-row h2 { font-size: 1.375rem; letter-spacing: -0.02em; margin: 0 0 16px; }

@@ -62,7 +62,10 @@ export default function ComparePage() {
         <div className="cp-head">
           <h1>{title}</h1>
           <p>{t('compare.sub')}</p>
-          <Link href="/?all=b" className="btn btn-glow cp-all">{t('compare.allB')}</Link>
+          <div className="cp-actions">
+            <Link href="/?all=b" className="btn btn-glow cp-all">{t('compare.allB')}</Link>
+            <Link href="/version2/" className="btn btn-secondary cp-v2">{t('compare.v2')} &rarr;</Link>
+          </div>
         </div>
         {multi.map(([s, d]) => (
           <section className="cp-row" key={s} aria-labelledby={`cp-${s}`}>
