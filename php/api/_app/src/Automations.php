@@ -20,6 +20,27 @@ final class Automations
         return $md === '02-29' && Time::daysInMonth($y, 2) === 28 && $today === '02-28';
     }
 
+    /**
+     * Scheduler entry (bin/run-automations.php, POST /api/cron/automations): run() for every business, each in its own
+     * transaction. A failing business is logged and counted, the others still run. Idempotent like run().
+     * @return array{businesses:int,sent:int,errors:int}
+     */
+    public static function runAll(int $nowMs): array
+    {
+        $ids = array_map(static fn (array $r): string => (string) $r['id'], Db::all('SELECT id FROM businesses ORDER BY id'));
+        $sent = 0;
+        $errors = 0;
+        foreach ($ids as $id) {
+            try {
+                $sent += self::run($id, $nowMs)['sent'];
+            } catch (\Throwable $e) {
+                $errors++;
+                App::log($e);
+            }
+        }
+        return ['businesses' => count($ids), 'sent' => $sent, 'errors' => $errors];
+    }
+
     /** @return array{sent:int} */
     public static function run(string $businessId, int $nowMs): array
     {

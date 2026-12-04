@@ -52,14 +52,13 @@ final class Auth
     /** @return array{id:string,email:string,role:string,businessId:string,businessName:string}|null */
     public static function getUser(Request $r): ?array
     {
-        $header = $r->header('authorization');
-        if ($header === null) return null;
-        if (preg_match('/^Bearer\s+(\S+)$/Di', trim($header), $m) !== 1) return null;
+        $tokenHash = self::bearerHash($r);
+        if ($tokenHash === null) return null;
         $row = Db::one(
             'SELECT u.id AS id, u.email AS email, u.role AS role, u.business_id AS businessId, b.name AS businessName
              FROM sessions s JOIN users u ON u.id = s.user_id JOIN businesses b ON b.id = u.business_id
              WHERE s.token_hash = ? AND s.expires_at > ?',
-            [hash('sha256', $m[1]), Time::nowIso()],
+            [$tokenHash, Time::nowIso()],
         );
         if ($row === null) return null;
         return [
@@ -78,6 +77,30 @@ final class Auth
         if ($user === null) throw new ApiError(401, 'unauthorized', 'errors.unauthorized');
         if ($role === 'owner' && $user['role'] !== 'owner') throw new ApiError(403, 'forbidden', 'errors.forbidden');
         return $user;
+    }
+
+    /** sha256 of the request's Bearer token (the sessions primary key), or null without a well-formed header. */
+    public static function bearerHash(Request $r): ?string
+    {
+        $header = $r->header('authorization');
+        if ($header === null) return null;
+        if (preg_match('/^Bearer\s+(\S+)$/Di', trim($header), $m) !== 1) return null;
+        return hash('sha256', $m[1]);
+    }
+
+    /** Deletes one session (logout). */
+    public static function revokeSession(string $tokenHash): void
+    {
+        Db::run('DELETE FROM sessions WHERE token_hash = ?', [$tokenHash]);
+    }
+
+    /** Deletes every session of the user, optionally keeping one (the caller's). Returns the number deleted. */
+    public static function revokeAllSessions(string $userId, ?string $exceptTokenHash = null): int
+    {
+        if ($exceptTokenHash === null) {
+            return Db::run('DELETE FROM sessions WHERE user_id = ?', [$userId])->rowCount();
+        }
+        return Db::run('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?', [$userId, $exceptTokenHash])->rowCount();
     }
 
     private static function prehash(string $pw): string

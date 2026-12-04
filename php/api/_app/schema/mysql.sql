@@ -107,3 +107,17 @@ CREATE TABLE IF NOT EXISTS card_assets (
   PRIMARY KEY (business_id),
   CONSTRAINT fk_card_assets_business FOREIGN KEY (business_id) REFERENCES businesses (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Schema version 3: password reset tokens (only sha256 of the token is stored; single use; 60 min).
+-- sessions.user_id is already indexed by fk_sessions_user (logout-all).
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash CHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  user_id VARCHAR(22) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  created_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  expires_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  used_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL,
+  PRIMARY KEY (token_hash),
+  KEY idx_password_resets_user (user_id),
+  KEY idx_password_resets_expires (expires_at),
+  CONSTRAINT fk_password_resets_user FOREIGN KEY (user_id) REFERENCES users (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

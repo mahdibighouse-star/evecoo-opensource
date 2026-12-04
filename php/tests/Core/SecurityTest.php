@@ -69,7 +69,7 @@ final class SecurityTest extends TestCase
         foreach (['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Content-Security-Policy', 'Strict-Transport-Security'] as $h) {
             self::assertStringContainsString('Header always set ' . $h, $root);
         }
-        self::assertMatchesRegularExpression("/Content-Security-Policy \"[^\"]*object-src 'none'[^\"]*frame-ancestors 'none'/", $root);
+        self::assertMatchesRegularExpression("/Content-Security-Policy \"[^\"]*object-src 'none'[^\"]*frame-ancestors '(none|self)'/", $root); // 'self' while /compare/ exists (SECURITY-REVIEW-PHP.md)
         self::assertStringContainsString('Options -Indexes', $root);
         $app = (string) file_get_contents($repo . '/php/api/_app/.htaccess');
         self::assertStringContainsString('Require all denied', $app);

@@ -9,6 +9,7 @@ use Evecoo\Config;
 use Evecoo\Db;
 use Evecoo\I18n;
 use Evecoo\Ids;
+use Evecoo\Mail;
 use Evecoo\Request;
 use Evecoo\Response;
 use Evecoo\Time;
@@ -21,7 +22,7 @@ use Evecoo\Time;
 abstract class TestCase extends \PHPUnit\Framework\TestCase
 {
     private const TABLES = [
-        'message_recipients', 'automation_log', 'messages', 'stamp_events', 'sessions', 'customers', 'users',
+        'password_resets', 'message_recipients', 'automation_log', 'messages', 'stamp_events', 'sessions', 'customers', 'users',
         'card_assets', 'businesses', 'rate_limits',
     ];
 
@@ -73,6 +74,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         parent::setUp();
         $this->setConfig('ip_header', null);
         $this->setLimits(['enabled' => false]);
+        Mail::setMailer(null);
         if (Db::driver() === 'mysql') {
             Db::run('SET FOREIGN_KEY_CHECKS = 0');
             foreach (self::TABLES as $t) Db::run("TRUNCATE TABLE $t");
@@ -91,6 +93,12 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         $cfg = require self::$configFile;
         $cfg['rate_limit'] = array_merge(['enabled' => true], $limits);
         self::writeConfig($cfg);
+    }
+
+    /** Path of the generated config file (for CLI subprocesses via EVECOO_CONFIG). */
+    protected static function configFile(): string
+    {
+        return (string) self::$configFile;
     }
 
     /** Sets one top-level config key (e.g. 'ip_header') for the rest of the test class. */
@@ -116,7 +124,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         if ($token !== null) $h['authorization'] = 'Bearer ' . $token;
         $ip = $h['x-test-ip'] ?? '127.0.0.1';
         unset($h['x-test-ip']);
-        return App::handle(new Request($method, $path, $h, $raw, $ip, strlen($raw)));
+        $res = App::handle(new Request($method, $path, $h, $raw, $ip, strlen($raw)));
+        App::runDeferred(); // what App::run does after sending the response (e.g. e-mail delivery)
+        return $res;
     }
 
     /**

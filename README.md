@@ -42,6 +42,12 @@ Errors: `{"error":"<code>","message":"<localized>"}`. Auth is `Authorization: Be
 | POST `/api/auth/signup` | none | `{email,password(8-200),businessName}` | 201 `{token,businessId}` |
 | POST `/api/auth/login` | none | `{email,password}` | 200 `{token,role}` |
 | GET `/api/auth/me` | any | | `{email,role,businessId,businessName}` |
+| POST `/api/auth/logout` | any | | 204 (deletes this session) |
+| POST `/api/auth/logout-all` | any | | 204 (deletes every session of the user) |
+| POST `/api/auth/password/forgot` | none | `{email}` | always 202 `{ok:true}` for a well-formed email; e-mails a 60-min single-use link `<app.url>/reset/?token=…` if the account exists |
+| POST `/api/auth/password/reset` | none | `{token,password(8-200)}` | `{ok:true}`; revokes all sessions. 400 `reset_invalid` unknown token, 410 `reset_invalid` expired/used |
+| POST `/api/auth/password/change` | any | `{current,password(8-200)}` | `{ok:true}`; revokes the user's other sessions. 400 `invalid_password` if `current` is wrong |
+| POST `/api/cron/automations` | header `X-Cron-Secret` | | `{businesses,sent,errors}` (404 unless `cron.secret` is set, 401 wrong secret) |
 | GET / PUT `/api/card` | any / owner | `{name,reward,stampsRequired(2-20),color(#rrggbb),icon?}` (`icon`: one of the 16 stamp names, `custom` once an own stamp image exists, or null; omitted = unchanged) | `Card` (+ `icon`, `logo`, `stampImage`) |
 | PUT / DELETE `/api/card/image/:kind` | owner | `kind` = `logo` or `stamp`; PUT `{data}` = `data:image/png\|jpeg\|webp;base64,…` ≤ 45 000 bytes, magic bytes checked (the dashboard resizes in the browser) | `Card` |
 | GET `/api/public/card/:businessId` | none | | `PublicCard` |
@@ -80,6 +86,22 @@ MySQL-backed fixed windows, `[limit, windowSeconds]`, overridable under `rate_li
 | `signup_ip` | 10 / 1 h | signups per IP |
 | `customer_ip` | 60 / 1 h | `POST /api/customers` per IP |
 | `customer_business` | 500 / 24 h | `POST /api/customers` per business |
+| `forgot_ip` | 10 / 1 h | `POST /api/auth/password/forgot` per IP |
+| `forgot_email` | 3 / 1 h | ... per account / email (known and unknown addresses alike) |
+| `reset_ip` | 20 / 15 min | `POST /api/auth/password/reset` per IP |
+| `password_change` | 10 / 15 min | `POST /api/auth/password/change` per user (cleared on success) |
+| `cron_ip` | 30 / 1 h | `POST /api/cron/automations` per IP |
+
+### E-mail (password reset)
+
+| Key | Meaning |
+|---|---|
+| `app.url` | Public base URL, e.g. `https://example.com` (reset links: `<app.url>/reset/?token=…`). Required for `resend`/`php`. |
+| `mail.driver` | `log` (default: appends to `api/_app/var/mail.log`, full text only under the CLI / PHP dev server; nobody receives anything), `resend`, or `php` (`mail()`). |
+| `mail.from` | Sender, e.g. `Biome <no-reply@example.com>` (a domain verified in Resend, or a mailbox on the site's domain for `php`). |
+| `mail.resend_key` | Resend API key (`re_…`), only for `resend`. Never commit it; it lives only in the config file. |
+
+The e-mail is sent after the HTTP response is flushed (`fastcgi_finish_request` / `litespeed_finish_request`), so `forgot` answers in the same time whether or not the account exists. Delivery errors go to the PHP error log only.
 
 The client IP is `REMOTE_ADDR`; set `ip_header` (for example `HTTP_CF_CONNECTING_IP`) only behind a trusted proxy.
 
@@ -88,10 +110,27 @@ The client IP is `REMOTE_ADDR`; set `ip_header` (for example `HTTP_CF_CONNECTING
 1. Build the bundle: `npm ci && npm run bundle` (produces `dist/evecoo-hostinger.zip`; its root is the content of `public_html`).
 2. In hPanel create a MySQL database and user (the app connects to `localhost`) and select PHP 8.2 or newer for the site.
 3. Upload and extract the zip into the site's `public_html` (File Manager or `hostinger up dist/public_html --domain <domain>`).
-4. Create `evecoo-config.php` in the directory above `public_html` from `config.sample.php` with the database name, user and a generated password. The schema is created automatically on the first request (marker `api/_app/var/schema-1.ok`; make `api/_app/var` writable).
+4. Create `evecoo-config.php` in the directory above `public_html` from `config.sample.php` with the database name, user and a generated password. The schema is created automatically on the first request (marker `api/_app/var/schema-3.ok`; make `api/_app/var` writable). Upgrading from an earlier bundle needs nothing: a new marker version re-applies the idempotent schema once and adds the new tables (`card_assets`, `password_resets`).
 5. Check `https://<domain>/api/health`, then run `python3 scripts/accept.py https://<domain>` against the live site (it creates test businesses).
 
 Requirements: Apache or LiteSpeed with `mod_rewrite` and `.htaccess` enabled, PHP extensions `pdo_mysql` and `mbstring`.
+
+### Automations scheduler (cron)
+
+Welcome, win-back and birthday messages are sent by `Automations::runAll()` for every business; it is idempotent (one message per customer, kind and day), so running it hourly is safe. Two ways to trigger it:
+
+1. **CLI cron (preferred)** — hPanel → Advanced → Cron Jobs, "Custom", every hour (`0 * * * *`):
+   ```
+   /usr/bin/php /home/<user>/domains/<domain>/public_html/api/_app/bin/run-automations.php
+   ```
+   (use the absolute `public_html` path shown in the File Manager; on Agency sites it can differ from the shared-hosting layout). It prints `automations <time>: businesses=N sent=N errors=N` and exits 0, 1 if a business failed (the others still run), 2 on a fatal error. The script refuses to run over HTTP (404, no output). It finds the config the same way as the API (`api/_app/config.php`, or `evecoo-config.php` above `public_html`). `--now=<ISO>` runs it for another instant (testing).
+2. **URL cron (fallback)** — set `cron.secret` in the config to 32+ random characters (`php -r 'echo bin2hex(random_bytes(24));'`), then have an external scheduler that supports custom headers (e.g. cron-job.org) send hourly:
+   ```
+   curl -fsS -X POST -H 'X-Cron-Secret: <secret>' https://<domain>/api/index.php/cron/automations
+   ```
+   Without a configured secret (or one shorter than 16 characters) the endpoint answers 404. Never put the secret in the URL.
+
+`POST /api/automations/run` (owner, dashboard button) still runs a single business on demand.
 
 ## Adding a language
 
@@ -100,10 +139,10 @@ Drop `messages/<locale>.json` with exactly the keys and `{variables}` of `messag
 
 ## Known limits
 
-- No logout or session revocation on the server (logout only clears the browser token), no password reset, and staff accounts cannot be removed.
+- Staff accounts cannot be removed. Logout / logout-all revoke sessions on the server; there is no session list UI.
 - Tokens live 30 days in `localStorage` (readable by any XSS), not in httpOnly cookies.
 - Wallet pass issuance is a mock: the pass routes return plain JSON. Real Apple Wallet needs an Apple Developer Pass Type ID certificate and signed `.pkpass` files; Google Wallet needs an issuer account and a service account.
-- Messages are only shown on the customer's card page; no email/push. Automations run only when triggered (`/api/automations/run`), there is no scheduler.
+- Messages are only shown on the customer's card page; no email/push. Automations run hourly only once the cron above is set up.
 - Rate limiting is per IP and per email/business; there is no account lockout.
 - This is an independent rebuild from a spec; the original Next/Vercel product's code is not copied.
 

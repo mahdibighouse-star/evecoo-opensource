@@ -5,7 +5,7 @@ namespace Evecoo;
 
 defined('EVECOO') || exit;
 
-// Ports of main:app/api/{auth/signup,auth/login,auth/me,staff,health}/route.ts.
+// Ports of main:app/api/{auth/signup,auth/login,auth/me,staff,health}/route.ts, plus logout and password flows.
 return [
     App::route('POST', '/api/auth/signup', static function (Request $r, array $params): Response {
         RateLimit::hit('signup_ip', $r->ip);
@@ -42,6 +42,45 @@ return [
     App::route('GET', '/api/staff', static function (Request $r, array $params): Response {
         $u = Auth::requireUser($r, 'owner');
         return Http::json(Accounts::listStaff($u['businessId']));
+    }),
+
+    App::route('POST', '/api/auth/logout', static function (Request $r, array $params): Response {
+        Auth::requireUser($r);
+        Auth::revokeSession((string) Auth::bearerHash($r));
+        return new Response(204, null);
+    }),
+
+    App::route('POST', '/api/auth/logout-all', static function (Request $r, array $params): Response {
+        $u = Auth::requireUser($r);
+        Auth::revokeAllSessions($u['id']);
+        return new Response(204, null);
+    }),
+
+    // Always 202 for a well-formed email, whether or not an account exists (no enumeration).
+    App::route('POST', '/api/auth/password/forgot', static function (Request $r, array $params): Response {
+        RateLimit::hit('forgot_ip', $r->ip);
+        $b = Http::readJson($r);
+        Passwords::forgot(Validate::email($b, 'email'));
+        return Http::json(['ok' => true], 202);
+    }),
+
+    App::route('POST', '/api/auth/password/reset', static function (Request $r, array $params): Response {
+        RateLimit::hit('reset_ip', $r->ip);
+        $b = Http::readJson($r);
+        $token = Validate::str($b, 'token', 1, 200);
+        $password = Validate::newPassword($b);
+        Passwords::reset($token, $password);
+        return Http::json(['ok' => true]);
+    }),
+
+    App::route('POST', '/api/auth/password/change', static function (Request $r, array $params): Response {
+        $u = Auth::requireUser($r);
+        RateLimit::hit('password_change', 'user:' . $u['id']);
+        $b = Http::readJson($r);
+        $current = Validate::anyPassword($b, 'current');
+        $password = Validate::newPassword($b);
+        Passwords::change($u, (string) Auth::bearerHash($r), $current, $password);
+        return Http::json(['ok' => true]);
     }),
 
     App::route('GET', '/api/health', static fn (Request $r, array $params): Response => Http::json(['ok' => true])),
