@@ -1,7 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { clearToken, useSession } from '@/lib/client';
+import { signOut, useSession } from '@/lib/client';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useT } from '@/components/I18nProvider';
 import Stats from '@/components/dashboard/Stats';
@@ -9,19 +10,24 @@ import CardEditor from '@/components/dashboard/CardEditor';
 import Messages from '@/components/dashboard/Messages';
 import StaffManager from '@/components/dashboard/StaffManager';
 import JoinLink from '@/components/dashboard/JoinLink';
+import PosterPanel from '@/components/dashboard/PosterPanel';
+import Settings from '@/components/dashboard/Settings';
 import Icon from '@/components/dashboard/icons';
 import s from '@/components/dashboard/dashboard.module.css';
 
-const NAV = ['overview', 'card', 'messages', 'team', 'join'] as const;
+const NAV = ['overview', 'card', 'messages', 'team', 'join', 'poster', 'settings'] as const;
+const ICON: Record<(typeof NAV)[number], string> = { overview: 'overview', card: 'card', messages: 'messages', team: 'team', join: 'link', poster: 'qr', settings: 'settings' };
 
 export default function DashboardPage() {
   const { t } = useT();
   const router = useRouter();
   const { user, loading } = useSession('owner');
 
-  function logout() {
-    clearToken();
-    router.replace('/login');
+  const [leaving, setLeaving] = useState(false);
+  async function logout() {
+    setLeaving(true);
+    await signOut();
+    router.replace('/login/');
   }
 
   return (
@@ -35,12 +41,12 @@ export default function DashboardPage() {
             {t('common.appName').toUpperCase()}
           </span>
           <LocaleSwitcher />
-          <button className={`${s.navLink} ${s.logoutTop}`} onClick={logout} aria-label={t('common.logout')}><Icon name="logout" /></button>
+          <button className={`${s.navLink} ${s.logoutTop}`} onClick={logout} disabled={leaving} aria-label={t('common.logout')}><Icon name="logout" /></button>
         </div>
         <nav className={s.nav} aria-label={t('dashboard.title')}>
           {NAV.map((k, i) => (
             <a key={k} href={`#${k}`} className={`${s.navLink} ${i === 0 ? s.navActive : ''}`}>
-              <Icon name={k === 'join' ? 'link' : k} />
+              <Icon name={ICON[k]} />
               {t(`dashboard.nav.${k}`)}
             </a>
           ))}
@@ -48,7 +54,7 @@ export default function DashboardPage() {
         <div className={s.spacer} />
         <div className={s.sideFoot}>
           {user && <p style={{ margin: '0 0 12px' }}>{user.businessName}<br />{user.email}</p>}
-          <button className={`${s.navLink} ${s.logoutSide}`} onClick={logout}><Icon name="logout" />{t('common.logout')}</button>
+          <button className={`${s.navLink} ${s.logoutSide}`} onClick={logout} disabled={leaving}><Icon name="logout" />{t('common.logout')}</button>
         </div>
       </aside>
       <main className={s.main}>
@@ -66,6 +72,8 @@ export default function DashboardPage() {
               <Messages />
               <StaffManager />
               <JoinLink businessId={user.businessId} />
+              <PosterPanel businessId={user.businessId} businessName={user.businessName} />
+              <Settings />
             </>
           )}
         </div>

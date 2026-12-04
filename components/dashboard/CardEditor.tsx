@@ -58,6 +58,7 @@ export default function CardEditor({ businessName }: { businessName: string }) {
     try {
       apply(await api<Card>('/api/card', { method: 'PUT', body: { name, reward, stampsRequired: Number(required), color, icon } }));
       setSaved(true);
+      window.dispatchEvent(new Event('biome:card-saved'));
     } catch (e) {
       setError(errorText(t, e));
     } finally {

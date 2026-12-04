@@ -178,3 +178,15 @@ html.i18n-pending body { visibility: hidden; }
   body:has(.print-poster) * { visibility: hidden; }
   body:has(.print-poster) .print-poster, body:has(.print-poster) .print-poster * { visibility: visible; }
 }
+
+/* password flows */
+.forgot-link { align-self: flex-end; font-size: .875rem; color: var(--brand); text-decoration: none; padding: 6px 0; min-height: 24px; }
+.forgot-link:hover { text-decoration: underline; }
+.forgot-link:focus-visible { outline: 3px solid var(--brand-muted); outline-offset: 2px; border-radius: 6px; }
+.pw-meter { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.pw-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pw-bars span { height: 6px; border-radius: 9999px; background: var(--border); transition: background .25s var(--ease); }
+.pw-text { margin: 0; font-size: .85rem; }
+.auth-card a.btn { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .pw-bars span { transition: none; } }
+@media print { body.printing-poster { margin: 0; background: #fff; } }
