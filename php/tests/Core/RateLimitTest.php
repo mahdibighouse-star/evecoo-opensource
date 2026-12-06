@@ -7,6 +7,7 @@ use Evecoo\ApiError;
 use Evecoo\App;
 use Evecoo\Db;
 use Evecoo\Http;
+use Evecoo\I18n;
 use Evecoo\RateLimit;
 use Evecoo\Request;
 use Evecoo\Response;
@@ -53,7 +54,8 @@ final class RateLimitTest extends TestCase
             $r = $this->req('POST', '/api/x');
             self::assertSame(429, $r->status);
             self::assertSame('rate_limited', self::body($r)['error']);
-            self::assertSame('Too many attempts. Please wait a moment and try again.', self::body($r)['message']);
+            self::assertSame(I18n::t('fr', 'errors.rateLimited'), self::body($r)['message']);
+            self::assertSame('Trop de tentatives. Patientez un instant, puis réessayez.', self::body($r)['message']);
             self::assertMatchesRegularExpression('/^\d+$/', $r->headers['Retry-After']);
             self::assertSame(200, $this->req('POST', '/api/x', null, null, ['X-Test-Ip' => '9.9.9.9'])->status);
         } finally {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import StampCard from '@/components/StampCard';
+import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useT } from '@/components/I18nProvider';
 import { api, ApiClientError } from '@/lib/client';
 import { useRouteId } from '@/lib/route-id';
@@ -61,6 +62,7 @@ export default function JoinPage() {
 
   return (
     <main className={s.page}>
+      <div className="locale-dock"><LocaleSwitcher /></div>
       <div className={s.col}>
         <h1 className={s.title}>{t('join.title', { business: card.businessName })}</h1>
         <p className={s.sub}>{t('join.subtitle')}</p>

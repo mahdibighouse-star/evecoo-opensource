@@ -31,3 +31,5 @@
 .redeem { background: var(--primary, #0B1F44); color: #fff; }
 .stamp:disabled, .redeem:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
 @media (min-width: 520px) { .actions { grid-template-columns: 1fr 1fr; } }
+
+.topRight { display: flex; align-items: center; gap: 10px; }

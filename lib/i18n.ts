@@ -2,7 +2,16 @@ export type Vars = Record<string, string | number>;
 export type T = (key: string, vars?: Vars) => string;
 export type Catalog = Record<string, string>;
 
-export const DEFAULT_LOCALE = 'en';
+// French is the official/default language; English is the per-key fallback catalog and stays selectable.
+export const DEFAULT_LOCALE = 'fr';
+export const FALLBACK_LOCALE = 'en';
+
+// Intl tag used for number/date/currency formatting of each UI locale.
+export function intlLocale(locale: string): string {
+  if (locale === 'fr') return 'fr-FR';
+  if (locale === 'en') return 'en-GB';
+  return locale;
+}
 
 function interpolate(text: string, vars?: Vars): string {
   if (!vars) return text;
@@ -33,25 +42,11 @@ function match(available: string[], tag: string): string | null {
   return available.find((l) => l.toLowerCase() === base) ?? null;
 }
 
-export function resolveLocale(available: string[], i: { cookie?: string | null; acceptLanguage?: string | null }): string {
+// Explicit choice (cookie) -> else the default (fr). Accept-Language is deliberately ignored.
+export function resolveLocale(available: string[], i: { cookie?: string | null }): string {
   if (i.cookie) {
     const m = match(available, i.cookie);
     if (m) return m;
-  }
-  if (i.acceptLanguage) {
-    const tags = i.acceptLanguage
-      .split(',')
-      .map((part) => {
-        const [tag, ...params] = part.trim().split(';');
-        const q = params.map((p) => /^\s*q=([\d.]+)/.exec(p)).find(Boolean);
-        return { tag, q: q ? Number(q[1]) : 1 };
-      })
-      .filter((x) => x.tag && x.tag !== '*' && x.q > 0)
-      .sort((a, b) => b.q - a.q);
-    for (const { tag } of tags) {
-      const m = match(available, tag);
-      if (m) return m;
-    }
   }
   return DEFAULT_LOCALE;
 }
@@ -72,10 +67,11 @@ export function cookieValue(header: string | null | undefined, name: string): st
 }
 
 function safeLocale(locale: string): string {
+  const tag = intlLocale(locale);
   try {
-    return Intl.NumberFormat.supportedLocalesOf(locale).length ? locale : DEFAULT_LOCALE;
+    return Intl.NumberFormat.supportedLocalesOf(tag).length ? tag : intlLocale(DEFAULT_LOCALE);
   } catch {
-    return DEFAULT_LOCALE;
+    return intlLocale(DEFAULT_LOCALE);
   }
 }
 
@@ -86,6 +82,10 @@ export function formatPrice(locale: string, amount: number, currency = 'EUR'): s
     maximumFractionDigits: 0,
     minimumFractionDigits: 0,
   }).format(amount);
+}
+
+export function formatNumber(locale: string, n: number, o: Intl.NumberFormatOptions = {}): string {
+  return new Intl.NumberFormat(safeLocale(locale), o).format(n);
 }
 
 export function formatDate(locale: string, iso: string): string {

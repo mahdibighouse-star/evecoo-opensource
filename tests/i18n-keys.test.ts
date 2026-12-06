@@ -51,6 +51,16 @@ const vars = (s: string) => [...new Set([...s.matchAll(/\{(\w+)\}/g)].map((m) =>
 
 describe('locale parity', () => {
   const others = fs.readdirSync(msgDir).filter((f) => f.endsWith('.json') && f !== 'en.json');
+  it('fr.json exists (default locale) with exactly the keys, vars and plural forms of en.json', () => {
+    expect(others).toContain('fr.json');
+    const fr = load('fr.json');
+    expect(Object.keys(fr).sort()).toEqual([...enKeys].sort());
+    for (const k of enKeys) {
+      expect(typeof fr[k], k).toBe('string');
+      expect(fr[k].trim(), k).not.toBe('');
+      expect(vars(fr[k]), k).toEqual(vars(en[k]));
+    }
+  });
   it('en.json is flat string map', () => {
     for (const v of Object.values(en)) expect(typeof v).toBe('string');
   });

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { clearToken, useSession } from '@/lib/client';
+import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useT } from '@/components/I18nProvider';
 import Stats from '@/components/dashboard/Stats';
 import CardEditor from '@/components/dashboard/CardEditor';
@@ -33,6 +34,7 @@ export default function DashboardPage() {
             </span>
             {t('common.appName').toUpperCase()}
           </span>
+          <LocaleSwitcher />
           <button className={`${s.navLink} ${s.logoutTop}`} onClick={logout} aria-label={t('common.logout')}><Icon name="logout" /></button>
         </div>
         <nav className={s.nav} aria-label={t('dashboard.title')}>
