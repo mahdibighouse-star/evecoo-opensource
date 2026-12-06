@@ -17,6 +17,9 @@ final class I18nTest extends TestCase
     public function testLocalesAndCatalog(): void
     {
         self::assertContains('en', I18n::locales());
+        self::assertContains('fr', I18n::locales());
+        self::assertSame('fr', I18n::DEFAULT_LOCALE);
+        self::assertSame("Bienvenue, Ada\u{A0}!", I18n::t('fr', 'automations.welcome.title', ['name' => 'Ada']));
         self::assertSame(I18n::locales(), array_values(array_unique(I18n::locales())));
         self::assertSame('Welcome, Ada!', I18n::t('en', 'automations.welcome.title', ['name' => 'Ada']));
         self::assertSame('3 / 10 stamps', I18n::t('en', 'card.progress', ['stamps' => 3, 'total' => 10]));
@@ -27,9 +30,10 @@ final class I18nTest extends TestCase
     public function testMissingKeyAndUnknownLocaleFallBack(): void
     {
         self::assertSame('no.such.key', I18n::t('en', 'no.such.key'));
-        self::assertSame(I18n::t('en', 'common.save'), I18n::t('xx', 'common.save'));
-        self::assertSame(I18n::t('en', 'common.save'), I18n::t('../../etc/passwd', 'common.save'));
-        self::assertSame(I18n::messages('en'), I18n::messages('zz-ZZ'));
+        self::assertSame('Enregistrer', I18n::t('xx', 'common.save'));
+        self::assertSame('Enregistrer', I18n::t('../../etc/passwd', 'common.save'));
+        self::assertSame(I18n::messages('fr'), I18n::messages('zz-ZZ'));
+        self::assertSame('Save', I18n::t('en', 'common.save'));
     }
 
     public function testInterpolationLeavesUnknownVars(): void
@@ -42,27 +46,15 @@ final class I18nTest extends TestCase
 
     public function testResolve(): void
     {
-        self::assertSame('en', I18n::resolve(null, null));
-        self::assertSame('en', I18n::resolve('zz', 'zz-ZZ,fr;q=0.8'));
-        self::assertSame('en', I18n::resolve('../../etc/passwd', null));
-        self::assertSame('en', I18n::resolve(null, 'en-GB,en;q=0.9'));
+        self::assertSame('fr', I18n::resolve(null, null));
+        self::assertSame('fr', I18n::resolve('zz', 'zz-ZZ,en;q=0.8'));
+        self::assertSame('fr', I18n::resolve('../../etc/passwd', null));
+        // Accept-Language never switches the language.
+        self::assertSame('fr', I18n::resolve(null, 'en-GB,en;q=0.9'));
+        self::assertSame('fr', I18n::resolve(null, 'en;q=0'));
         self::assertSame('en', I18n::resolve('EN', null));
-        self::assertSame('en', I18n::resolve(null, 'fr;q=1, *;q=0.5, en;q=0.1'));
-        self::assertSame('en', I18n::resolve(null, 'en;q=0'));
-    }
-
-    public function testResolvePrefersCookieThenQOrder(): void
-    {
-        // Uses whatever locales exist; with only 'en' present the order checks degrade gracefully.
-        $locales = I18n::locales();
-        $other = array_values(array_filter($locales, static fn (string $l): bool => $l !== 'en'))[0] ?? null;
-        if ($other === null) {
-            self::assertSame('en', I18n::resolve('en', 'de'));
-            return;
-        }
-        self::assertSame($other, I18n::resolve($other, 'en'));
-        self::assertSame($other, I18n::resolve(null, "en;q=0.5, $other;q=0.9"));
-        self::assertSame('en', I18n::resolve('en', $other));
+        self::assertSame('en', I18n::resolve('en-GB', 'fr'));
+        self::assertSame('fr', I18n::resolve('fr', 'en'));
     }
 
     public function testFromRequestReadsCookieAndHeader(): void

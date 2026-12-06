@@ -54,3 +54,6 @@
   .fb-pass-in { animation: none; }
   .fb-sw, .fb-ic, .fb-seg button { transition: none; }
 }
+.fb-flipdemo { display: block; margin: 14px auto 0; font: inherit; font-weight: 600; font-size: 14px; color: var(--brand); background: #fff; border: 1px solid var(--brand-muted); border-radius: 99px; padding: 8px 18px; cursor: pointer; transition: background .2s; }
+.fb-flipdemo:hover { background: var(--brand-soft); }
+.fb-flipdemo:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }

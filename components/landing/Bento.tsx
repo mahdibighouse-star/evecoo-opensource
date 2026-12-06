@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
+import { formatPrice } from '@/lib/i18n';
 import { Icon } from './Icon';
 import { LogoMark } from './Logo';
 import { IlloSvg } from '@/components/illustration/IlloSvg';
@@ -51,7 +52,7 @@ export function Bento() {
 }
 
 export function Problem() {
-  const { t } = useT();
+  const { t, locale } = useT();
   return (
     <section className="sec">
       <SectionHead eyebrow={t('landing.prob.eyebrow')} t1={t('landing.prob.title1')} t2={t('landing.prob.title2')} br sub={t('landing.prob.sub')} />
@@ -71,8 +72,8 @@ export function Problem() {
             <div className="pm row">
               <svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="#D7DDE7" strokeWidth="9" /><circle className="ring65" cx="38" cy="38" r="30" fill="none" stroke="#6D3BF5" strokeWidth="9" strokeDasharray="122 189" strokeLinecap="round" transform="rotate(-90 38 38)" /><text x="38" y="43" textAnchor="middle" fontSize="15" fontWeight="500" fill="#071130">65 %</text></svg>
               <span className="legend"><small>{t('landing.prob.c2.mock')}</small>
-                <span><i className="d b" />{t('landing.prob.c2.reg')}</span><b>650€</b>
-                <span><i className="d" />{t('landing.prob.c2.one')}</span><b className="dim">350€</b></span>
+                <span><i className="d b" />{t('landing.prob.c2.reg')}</span><b>{formatPrice(locale, 650)}</b>
+                <span><i className="d" />{t('landing.prob.c2.one')}</span><b className="dim">{formatPrice(locale, 350)}</b></span>
             </div>
           </div>
           <div className="plabel"><i className="n">2</i>{t('landing.prob.c2.label')}<IlloSvg data={iconsSpotCoins} className="spot" /></div>

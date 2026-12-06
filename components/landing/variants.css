@@ -13,3 +13,6 @@
 .cmp-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9999px; background: rgba(255,255,255,.12); }
 .cmp-seg button { font: inherit; font-weight: 600; color: rgba(255,255,255,.75); background: none; border: 0; border-radius: 9999px; min-width: 32px; min-height: 28px; padding: 0 8px; cursor: pointer; }
 .cmp-seg button[aria-pressed='true'] { background: #fff; color: var(--navy); }
+
+.cmp-link { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
+.cmp-link:hover { color: var(--glow-accent-cyan); }

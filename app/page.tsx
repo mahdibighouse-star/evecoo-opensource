@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
 import { SiteNav, SiteFooter } from '@/components/landing/Chrome';
@@ -14,6 +15,8 @@ export default function LandingPage() {
   // Every section renders through <VariantSlot>; add B versions in components/landing/variants.ts (docs/VARIANTS.md).
   const hero = useVariant('hero');
   const revision = useVariantKey();
+  // ?embed=1 (preview frames on /compare/): the pre-paint script already hid the chrome and every other section; start at the top.
+  useEffect(() => { if (document.documentElement.hasAttribute('data-embed')) window.scrollTo(0, 0); }, []);
   return (
     <div className={hero === 'b' ? 'landing hb-on' : 'landing'}>
       <SiteNav />

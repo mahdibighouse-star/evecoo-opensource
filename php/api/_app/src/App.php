@@ -34,7 +34,7 @@ final class App
             $response = self::handle(Request::fromGlobals($_SERVER, $body));
         } catch (\Throwable $e) {
             self::log($e);
-            $response = self::internal('en');
+            $response = self::internal(I18n::DEFAULT_LOCALE);
         }
         self::emit($response);
     }
@@ -112,7 +112,7 @@ final class App
         $res = self::finish($res);
         $json = json_encode($res->data, self::JSON_FLAGS);
         if ($json === false) {
-            $res = self::internal('en');
+            $res = self::internal(I18n::DEFAULT_LOCALE);
             $json = (string) json_encode($res->data, self::JSON_FLAGS);
         }
         if (!headers_sent()) {

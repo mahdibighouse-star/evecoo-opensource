@@ -16,6 +16,16 @@ Without a parameter each section shows its registry default: `a` everywhere, exc
 default. Unknown ids are ignored. The pre-paint script in `app/layout.tsx` sets `data-<section>` on `<html>`
 before first paint, so the default never flashes.
 
+## Compare page and embed mode
+
+`/compare/` (`app/compare/page.tsx`) lists every section with more than one variant, one row per section, with a
+live, scaled preview of each variant (iframes, `loading="lazy"`; side by side on desktop, stacked on mobile), an
+"open full screen" link per variant and an "all on B" link (`/?all=b`). The floating Compare panel links to it.
+Each preview loads `/?<section>=<variant>&embed=1#<section key>`: `embed=1` hides the nav, announcement bar, Compare
+panel, final CTA and footer, and renders only the section named by the hash (see `variant-prepaint.ts`). Sections
+need no extra work: a new registry entry appears on `/compare/` automatically. The site is served with
+`X-Frame-Options: SAMEORIGIN` / `frame-ancestors 'self'` so these same-origin frames work.
+
 ## Adding a B version (one registry entry, no edits to shared files)
 
 1. Create your component anywhere (e.g. `components/landing/howb/HowItWorksB.tsx`). It takes no props and

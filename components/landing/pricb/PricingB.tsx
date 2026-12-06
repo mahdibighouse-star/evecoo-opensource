@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
-import { formatPrice } from '@/lib/i18n';
+import { formatPrice, formatNumber } from '@/lib/i18n';
 import { Icon } from '../Icon';
 import { IlloSvg } from '@/components/illustration/IlloSvg';
 import { iconsUiCheckCircle } from '@/components/illustration/illo-data';
@@ -49,7 +49,7 @@ export function PricingB() {
           </div>
           <label className="pcb-sl" htmlFor="pcb-range">
             <span>{t('landing.pricb.slider')}</span>
-            <b>{t('landing.pricb.cards', { n: cards.toLocaleString('en-US') })}</b>
+            <b>{t('landing.pricb.cards', { n: formatNumber(locale, cards) })}</b>
           </label>
           <input id="pcb-range" type="range" min={MIN} max={MAX} step={STEP} value={cards}
             style={{ ['--p' as string]: `${((cards - MIN) / (MAX - MIN)) * 100}%` }}
@@ -72,7 +72,7 @@ export function PricingB() {
               ? <><small>{t('landing.pricb.save')}</small><strong>{eur(save)}</strong><span>{t('landing.pricb.saveNote', { pct })}</span></>
               : <p>{t('landing.pricb.noSave')}</p>}
           </div>
-          <p className="pcb-assume">{t('landing.pricb.assume', { print: PRINT_COST.toLocaleString(locale, { style: 'currency', currency: 'EUR' }), lost: Math.round(LOST_RATE * 100) })}</p>
+          <p className="pcb-assume">{t('landing.pricb.assume', { print: formatNumber(locale, PRINT_COST, { style: 'currency', currency: 'EUR' }), lost: Math.round(LOST_RATE * 100) })}</p>
           <div className="pcb-cta">
             <Link href="/signup" className="btn btn-lg">{t('landing.pricb.cta')} <Icon name="arrow_forward" size={20} /></Link>
             <small>{t('landing.pricb.nocc')}</small>

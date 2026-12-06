@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import StampCard from '@/components/StampCard';
+import { WalletPass } from '@/components/landing/WalletPass';
+import { inkOn } from '@/components/landing/passmath';
+import type { PassLike } from '@/components/landing/passes';
 import s from './card.module.css';
+import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useT } from '@/components/I18nProvider';
 import { formatDate } from '@/lib/i18n';
 import { useRouteId } from '@/lib/route-id';
@@ -67,6 +70,9 @@ export default function CardPage() {
   if (state === 'network') return <main className={s.page}><p className={s.empty} role="alert">{t('errors.network')}</p></main>;
   if (state === 'notFound' || !view || !id) return <main className={s.page}><p className={s.empty} role="alert">{t('errors.notFound')}</p></main>;
 
+  const ink = inkOn(view.color);
+  const pass: PassLike = { slug: 'custom', name: view.businessName, holder: view.customerName, bg: view.color, fg: ink, label: ink, stamp: 'star', stampsRequired: view.stampsRequired, current: view.stamps };
+
   const apple = (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.15-2.8.85-3.5.85-.75 0-1.85-.83-3.05-.8-1.55.02-3 .92-3.8 2.3-1.65 2.85-.42 7.05 1.15 9.35.8 1.1 1.7 2.35 2.9 2.3 1.15-.05 1.6-.75 3-.75s1.8.75 3.05.72c1.25-.02 2.05-1.1 2.8-2.25.9-1.3 1.25-2.55 1.28-2.62-.03-.02-2.45-.93-2.45-3.7zM14.2 5.9c.65-.8 1.1-1.85.97-2.9-.93.04-2.07.62-2.74 1.4-.6.68-1.12 1.8-.98 2.8 1.04.08 2.1-.53 2.75-1.3z" /></svg>
   );
@@ -76,22 +82,28 @@ export default function CardPage() {
 
   return (
     <main className={s.page}>
+      <div className="locale-dock"><LocaleSwitcher /></div>
       <div className={s.col}>
         <h1 className={s.greet}>{t('cardPage.greeting', { name: view.customerName })}</h1>
         <p className={s.tag}>{t('cardPage.tagline')}</p>
-        <StampCard
-          businessName={view.businessName}
-          cardName={view.cardName}
+        <WalletPass
+          pass={pass}
+          filled={view.stamps}
+          required={view.stampsRequired}
+          holder={view.customerName}
           reward={view.reward}
-          stampsRequired={view.stampsRequired}
-          stamps={view.stamps}
-          color={view.color}
-          rewardLabel={t('card.rewardLabel', { reward: view.reward })}
-          progressLabel={t('card.progress', { stamps: Math.min(view.stamps, view.stampsRequired), total: view.stampsRequired })}
+          rich
+          tier={false}
+          streak={false}
+          chips={false}
+          cardId={id}
           qrSvg={qr}
           qrAlt={t('cardPage.qr.alt')}
           qrHint={t('cardPage.qr.hint')}
+          back={{ address: null, hours: null, expires: null }}
+          ariaLabel={t('card.progress', { stamps: Math.min(view.stamps, view.stampsRequired), total: view.stampsRequired })}
         />
+        <p className={s.flipHint}>{t('wallet.flipHint')}</p>
         {view.redeemable && <span className={s.ready}>{t('card.redeemable')}</span>}
 
         <div className={s.wallet}>

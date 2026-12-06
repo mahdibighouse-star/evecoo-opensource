@@ -99,7 +99,7 @@ export function HeroStamp() {
             onClick={tap}
             onKeyDown={key}
           >
-            <WalletPass pass={pass} filled={k} required={N} />
+            <WalletPass pass={pass} filled={k} required={N} tilt progress tier streak announce={false} confetti={false} />
           </div>
           <div className="hc-boom" key={boom} aria-hidden="true">
             {boom > 0 && CONFETTI.map((c, i) => (

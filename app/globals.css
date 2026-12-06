@@ -160,3 +160,12 @@ textarea.input { border-radius: var(--radius-sm); }
   --glow-bowl-lilac: #E4DAFF;
   --glow-bowl-cyan: #BFA8FA;
 }
+
+/* Locale switch: compact segmented FR | EN control (violet brand). */
+.locale-switch { display: inline-flex; align-items: center; padding: 2px; gap: 2px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-muted); flex: none; }
+.locale-btn { appearance: none; border: 0; background: transparent; color: var(--brand-deep); font: inherit; font-size: .75rem; font-weight: 700; letter-spacing: .04em; line-height: 1; padding: 7px 11px; min-width: 38px; min-height: 30px; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
+.locale-btn:hover { background: rgba(109, 59, 245, .12); }
+.locale-btn[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: 0 1px 3px rgba(76, 29, 149, .35); cursor: default; }
+.locale-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.locale-dock { position: fixed; top: 12px; right: 12px; z-index: 60; }
+html.i18n-pending body { visibility: hidden; }
