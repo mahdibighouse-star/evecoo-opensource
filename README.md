@@ -6,6 +6,8 @@ _Product name: Biome. Code identifiers, folders, env vars (`EVECOO_*`) and confi
 
 Frontend: Next.js static export. Backend: PHP 8.2+ with MySQL/MariaDB (SQLite for local work). Built for Hostinger Agency hosting.
 
+Live demo: https://velvety-salmon-emu-39.hostingersite.com
+
 ## Run locally
 
 Needs Node >= 22.13, PHP 8.2+ (with `pdo_sqlite`) and `zip`. No Docker, no database server.
