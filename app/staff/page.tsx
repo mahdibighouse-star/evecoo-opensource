@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, clearToken, useSession } from '@/lib/client';
 import type { PassJson, StampResult } from '@/lib/types';
+import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useT } from '@/components/I18nProvider';
 import StampCard from '@/components/StampCard';
 import { errorText } from '@/components/dashboard/errorText';
@@ -119,7 +120,10 @@ export default function StaffPage() {
             {user && <div className={s.biz}>{t('staff.signedInAs', { business: user.businessName })}</div>}
           </div>
         </div>
-        <button className={s.logout} onClick={logout}>{t('common.logout')}</button>
+        <div className={s.topRight}>
+          <LocaleSwitcher />
+          <button className={s.logout} onClick={logout}>{t('common.logout')}</button>
+        </div>
       </header>
       <div className={s.wrap}>
         {loading && <p className={s.note}>{t('common.loading')}</p>}

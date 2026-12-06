@@ -1,7 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DoodleHeader, Ico, KebabStamp, Qr, ShopLogo, StatusBar } from './art';
+import { IlloSvg } from '@/components/illustration/IlloSvg';
+import { scenesCounterSceneKebab, scenesJoinHeaderKebab, scenesLockscreenWallpaperBlue, scenesScanSuccess } from '@/components/illustration/illo-data';
+import { Ico, Qr, ShopLogo, StatusBar } from './art';
+import { WalletPass } from '../WalletPass';
+import { PASS_BY_SLUG } from '../passes';
 import './howitworks.css';
 import type { HowCopy } from './keys';
 
@@ -49,7 +53,7 @@ function snapshot(t: number, nameLen: number): Snap {
     dateSet: t >= 4800,
     consent: t >= 5050,
     press: t >= 5300 && t < 5550,
-    passIn: t >= 5900,
+    passIn: t >= 5700,
     stamps: t >= STEP_AT[1] ? stamps : 0,
     reward: t >= 12650 && t < STEP_AT[2],
     scanOk: t >= 8450,
@@ -59,7 +63,11 @@ function snapshot(t: number, nameLen: number): Snap {
 
 const sameSnap = (a: Snap, b: Snap) => (Object.keys(a) as (keyof Snap)[]).every((k) => a[k] === b[k]);
 
-export function HowItWorksStory({ c }: { c: HowCopy }) {
+export const STORY_END = 20000;
+export const STORY_STEP_AT = STEP_AT;
+
+/** `at` (ms on the story timeline) drives the phone from outside (scroll-driven variant): no timer, no stepper. */
+export function HowItWorksStory({ c, at, bare }: { c: HowCopy; at?: number; bare?: boolean }) {
   const nameLen = c.nameVal.length;
   const [snap, setSnap] = useState<Snap>(() => snapshot(0, nameLen));
   const tRef = useRef(0);
@@ -83,8 +91,12 @@ export function HowItWorksStory({ c }: { c: HowCopy }) {
   }, [nameLen]);
 
   useEffect(() => {
+    if (at !== undefined) paint(at);
+  }, [at, paint]);
+
+  useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || at !== undefined) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     reduced.current = mq.matches;
     if (reduced.current) {
@@ -111,7 +123,7 @@ export function HowItWorksStory({ c }: { c: HowCopy }) {
     io.observe(root);
     document.addEventListener('visibilitychange', sync);
     return () => { io.disconnect(); document.removeEventListener('visibilitychange', sync); cancelAnimationFrame(raf); };
-  }, [paint]);
+  }, [paint, at]);
 
   const jump = (i: number) => {
     tRef.current = reduced.current ? REST_AT[i] : STEP_AT[i] + 1;
@@ -132,30 +144,12 @@ export function HowItWorksStory({ c }: { c: HowCopy }) {
     { t: c.n3t, b: c.n3b },
   ];
   const pass = (stamps: number, compact = false) => (
-    <div className={`hw-pass${compact ? ' compact' : ''}`}>
-      <div className="hw-pass-top"><b>{c.brand}</b><span><small>{c.cardLabel}</small>{c.nameVal}</span></div>
-      {!compact && (
-        <div className="hw-stamps">
-          {Array.from({ length: 10 }, (_, i) => (
-            <span key={i} className={`hw-stamp${i < stamps ? ' full' : ''}`}>
-              <i className="g"><KebabStamp size={40} ghost /></i>
-              <i className="f"><KebabStamp size={40} /></i>
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="hw-fields">
-        <span><small>{c.fReward}</small>{c.reward}</span>
-        <span><small>{c.fBy}</small>{c.byVal}</span>
-        <span><small>{c.fProgress}</small>{c.progress.replace('{n}', String(stamps))}</span>
-      </div>
-      <div className="hw-pass-qr"><Qr size={compact ? 62 : 80} seed={23} /></div>
-    </div>
+    <WalletPass pass={PASS_BY_SLUG.kebab} filled={stamps} required={10} holder={c.nameVal} compact={compact} />
   );
 
   return (
-    <div className="hw" ref={rootRef}>
-      <ol className="hw-steps">
+    <div className={bare ? 'hw hw-bare' : 'hw'} ref={rootRef}>
+      {!bare && <ol className="hw-steps">
         {steps.map((label, i) => (
           <li key={i} className={`hw-step${i === s.step ? ' is-active' : ''}${i < s.step ? ' is-done' : ''}`}>
             <button type="button" onClick={() => jump(i)} aria-current={i === s.step ? 'step' : undefined}>
@@ -168,7 +162,7 @@ export function HowItWorksStory({ c }: { c: HowCopy }) {
             {i < 2 && <span className="hw-line" aria-hidden="true"><span ref={(el) => { lines.current[i] = el; }} /></span>}
           </li>
         ))}
-      </ol>
+      </ol>}
 
       <div className="hw-stage">
         <div className={`hw-phone${s.step === 1 ? ' zoom' : ''}`} role="img" aria-label={c.phoneLabel}>
@@ -182,22 +176,17 @@ export function HowItWorksStory({ c }: { c: HowCopy }) {
               <div className="hw-cam-top"><span className="ic">{Ico.flashOff(14)}</span><span>{Ico.chevU(12)}</span><span className="ic">{Ico.live(14)}</span></div>
               <div className={`hw-vf${s.focus ? ' focus' : ''}`}>
                 <div className="hw-vf-world">
-                  <span className="wall" />
-                  <span className="spit"><i /></span>
-                  <span className="lamp" />
-                  <span className="pos"><i /></span>
-                  <span className="counter" />
+                  <IlloSvg data={scenesCounterSceneKebab} className="hw-vf-art" preserveAspectRatio="xMidYMid slice" />
                   <div className="standee">
                     <b>{c.brand}</b>
                     <small>{c.brandSub}</small>
                     <em>{c.scanTitle}</em>
                     <span className="qrw">
-                      <Qr size={84} seed={5} />
+                      <Qr size={92} text={`https://${c.url}`} />
                       <span className="fb" />
                     </span>
                     <span className="badges"><i>{c.wallet2}</i><i>{c.wallet1}</i></span>
                   </div>
-                  <span className="base" />
                 </div>
                 <span className={`hw-link${s.link ? ' show' : ''}${s.tap ? ' tap' : ''}`}>{Ico.link(10)}{c.url}</span>
                 <span className="hw-zoom"><i>.5</i><i className="on">1×</i><i>2</i></span>
@@ -209,7 +198,7 @@ export function HowItWorksStory({ c }: { c: HowCopy }) {
 
             {/* 1b join page */}
             <section className={`hw-scene hw-join${on('join')}`}>
-              <div className="hw-join-head"><DoodleHeader /><StatusBar /></div>
+              <div className="hw-join-head"><IlloSvg data={scenesJoinHeaderKebab} className="hw-doodles" preserveAspectRatio="xMidYMid slice" /><StatusBar /></div>
               <div className="hw-join-logo"><ShopLogo name={c.brand} sub={c.brandSub} size={76} /></div>
               <div className="hw-join-body">
                 <small className="shop">{c.shop}</small>
@@ -274,6 +263,7 @@ export function HowItWorksStory({ c }: { c: HowCopy }) {
 
             {/* 2a' stamp added */}
             <section className={`hw-scene hw-added${on('added')}`}>
+              <IlloSvg data={scenesScanSuccess} className="hw-scene-bg" preserveAspectRatio="xMidYMid slice" />
               <StatusBar />
               <span className="ring">{Ico.check(30)}</span>
               <span className="lbl">{c.stampAdded}</span>
@@ -282,6 +272,7 @@ export function HowItWorksStory({ c }: { c: HowCopy }) {
 
             {/* 3 lock screen */}
             <section className={`hw-scene hw-lock${on('lock')}`}>
+              <IlloSvg data={scenesLockscreenWallpaperBlue} className="hw-scene-bg" preserveAspectRatio="xMidYMid slice" />
               <StatusBar />
               <span className="lk">{Ico.lock(12)}</span>
               <span className="date">{c.lockDate}</span>

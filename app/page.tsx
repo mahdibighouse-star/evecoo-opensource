@@ -1,33 +1,37 @@
+'use client';
+
+import { useEffect } from 'react';
 import Link from 'next/link';
-import { getServerI18n } from '@/lib/i18n-server';
+import { useT } from '@/components/I18nProvider';
 import { SiteNav, SiteFooter } from '@/components/landing/Chrome';
-import { Hero } from '@/components/landing/Hero';
-import { Logos, Features } from '@/components/landing/Features';
-import { HowItWorks } from '@/components/landing/HowItWorks';
-import { Bento, Problem } from '@/components/landing/Bento';
-import { Service } from '@/components/landing/Service';
-import { DashPreview } from '@/components/landing/DashPreview';
-import { Pricing, Faq } from '@/components/landing/PricingFaq';
+import { BowlAtmo } from '@/components/landing/herob/HeroBowl';
 import { Reveal } from '@/components/landing/Reveal';
 import { Icon } from '@/components/landing/Icon';
+import { VariantSlot, ComparePanel, useVariant, useVariantKey } from '@/components/landing/variant-runtime';
 import './landing.css';
 
-export default async function LandingPage() {
-  const { t } = await getServerI18n();
+export default function LandingPage() {
+  const { t } = useT();
+  // Every section renders through <VariantSlot>; add B versions in components/landing/variants.ts (docs/VARIANTS.md).
+  const hero = useVariant('hero');
+  const revision = useVariantKey();
+  // ?embed=1 (preview frames on /compare/): the pre-paint script already hid the chrome and every other section; start at the top.
+  useEffect(() => { if (document.documentElement.hasAttribute('data-embed')) window.scrollTo(0, 0); }, []);
   return (
-    <div className="landing">
+    <div className={hero === 'b' ? 'landing hb-on' : 'landing'}>
       <SiteNav />
+      {hero === 'b' && <BowlAtmo />}
       <main>
-        <Hero />
-        <Logos />
-        <Features />
-        <HowItWorks />
-        <Bento />
-        <Problem />
-        <Service />
-        <DashPreview />
-        <Pricing />
-        <Faq />
+        <VariantSlot section="hero" />
+        <VariantSlot section="logos" />
+        <VariantSlot section="features" />
+        <VariantSlot section="how" />
+        <VariantSlot section="bento" />
+        <VariantSlot section="problem" />
+        <VariantSlot section="service" />
+        <VariantSlot section="dash" />
+        <VariantSlot section="pricing" />
+        <VariantSlot section="faq" />
         <section className="final">
           <h2>{t('landing.final.title')}</h2>
           <p>{t('landing.final.sub')}</p>
@@ -35,7 +39,8 @@ export default async function LandingPage() {
         </section>
       </main>
       <SiteFooter />
-      <Reveal />
+      <Reveal key={revision} />
+      <ComparePanel />
     </div>
   );
 }

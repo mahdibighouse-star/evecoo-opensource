@@ -5,12 +5,12 @@
   --on-surface: #071130;
   --muted: #3A4160;
   --border: #D7DDE7;
-  --brand: #044DF2;
-  --brand-hover: #0342D6;
-  --brand-light: #2F6BFF;
-  --brand-deep: #0338C9;
-  --brand-soft: #E8EFFE;
-  --brand-muted: #B9CCFB;
+  --brand: #6D3BF5;
+  --brand-hover: #5A2BE0;
+  --brand-light: #8B5CF6;
+  --brand-deep: #4C1D95;
+  --brand-soft: #F1EBFE;
+  --brand-muted: #CDBDFB;
   --accent: #0B1F44;
   --primary: #0B1F44;
   --primary-alt: #0B1F44;
@@ -28,6 +28,17 @@
   --shadow: 0 1px 2px rgba(11, 31, 68, .04), 0 12px 40px rgba(11, 31, 68, .07);
   --shadow-lg: 0 2px 4px rgba(11, 31, 68, .04), 0 24px 64px rgba(11, 31, 68, .12);
   --font: var(--font-hanken), "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Illustration system (docs/ILLUSTRATION-SYSTEM.md, components/illustration/palette.ts) */
+  --success: #12B76A;
+  --success-strong: #12945A;
+  --loss: #D6244B;
+  --illo-espresso: #8A4B2A;
+  --illo-honey: #B86E00;
+  --illo-tomato: #D4421C;
+  --illo-salmon: #E5674A;
+  --illo-berry: #C2366F;
+  --illo-herb: #5E7A1F;
+  --illo-shadow: drop-shadow(0 1px 1px rgba(11, 31, 68, .06)) drop-shadow(0 10px 18px rgba(11, 31, 68, .10));
   /* legacy aliases used by app screens */
   --ink: var(--on-surface);
   --line: var(--border);
@@ -55,14 +66,21 @@ h3 { font-size: 1.15rem; }
 p { margin: 0 0 1em; }
 a { color: var(--brand); }
 img, svg { max-width: 100%; }
+.illo { display: inline-block; flex: none; overflow: visible; }
+.illo-lift { filter: var(--illo-shadow); }
 
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal; font-style: normal; font-size: 24px; line-height: 1;
-  letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap;
-  word-wrap: normal; direction: ltr; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased; user-select: none;
-}
+/* StampGrid (components/illustration/StampGrid.tsx): N slots, K filled. */
+.stamp-slots { display: grid; grid-template-columns: repeat(auto-fill, var(--stamp-size, 40px)); gap: 8px; justify-content: center; }
+.stamp-slot { position: relative; display: block; width: var(--stamp-size, 40px); height: var(--stamp-size, 40px); }
+.stamp-slot > .illo { width: 100%; height: 100%; display: block; }
+.stamp-slots.is-mono .stamp-slot:not(.is-filled) > .illo { opacity: .3; }
+.stamp-notch-mono { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stamp-slot.is-pop > .illo, .stamp-slot.is-pop > .stamp-notch-mono { animation: stamp-pop 260ms cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes stamp-pop { 0% { transform: scale(.4) rotate(-18deg); opacity: .2; } 65% { transform: scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stamp-slot.is-pop > .illo, .stamp-slot.is-pop > .stamp-notch-mono { animation: none; } }
+
+.lp-ico { display: inline-flex; flex: none; font-size: 24px; line-height: 1; vertical-align: middle; }
+.lp-ico > svg { display: block; }
 
 .container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 16px; }
 
@@ -131,3 +149,23 @@ textarea.input { border-radius: var(--radius-sm); }
 .auth-wrap .back:hover { color: var(--brand); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Hero variant B (docs/HERO-BOWL-SPEC.md): reveal and bowl-glow colours */
+:root {
+  --glow-accent: #7C4DFF;
+  --glow-accent-cyan: #C4B5FD;
+  --glow-ghost: #5c6f92;
+  --glow-hl: #7A5AF0;
+  --glow-panel: #0e1f3d;
+  --glow-bowl-lilac: #E4DAFF;
+  --glow-bowl-cyan: #BFA8FA;
+}
+
+/* Locale switch: compact segmented FR | EN control (violet brand). */
+.locale-switch { display: inline-flex; align-items: center; padding: 2px; gap: 2px; border-radius: 999px; background: var(--brand-soft); border: 1px solid var(--brand-muted); flex: none; }
+.locale-btn { appearance: none; border: 0; background: transparent; color: var(--brand-deep); font: inherit; font-size: .75rem; font-weight: 700; letter-spacing: .04em; line-height: 1; padding: 7px 11px; min-width: 38px; min-height: 30px; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
+.locale-btn:hover { background: rgba(109, 59, 245, .12); }
+.locale-btn[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: 0 1px 3px rgba(76, 29, 149, .35); cursor: default; }
+.locale-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.locale-dock { position: fixed; top: 12px; right: 12px; z-index: 60; }
+html.i18n-pending body { visibility: hidden; }

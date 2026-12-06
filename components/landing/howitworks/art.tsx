@@ -1,46 +1,34 @@
 /* Small inline-SVG illustrations used by the How-it-works phone story. All drawn by hand, no images. */
+import { IlloSvg } from '@/components/illustration/IlloSvg';
+import QRCode from 'qrcode';
+import { stampsStampKebabMono } from '@/components/illustration/illo-data';
 
-export function Qr({ size = 80, seed = 11, dark = '#0B1222' }: { size?: number; seed?: number; dark?: string }) {
-  const n = 25;
-  let s = seed;
+/** A real, scannable QR code (same `qrcode` encoder the card page uses), drawn as one crisp path. */
+export function Qr({ size = 80, text, dark = '#0B1222' }: { size?: number | string; text: string; dark?: string }) {
+  const { modules } = QRCode.create(text, { errorCorrectionLevel: 'M' });
+  const n = modules.size;
   let d = '';
-  const inFinder = (x: number, y: number) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      s = (s * 1103515245 + 12345) & 0x7fffffff;
-      if (!inFinder(x, y) && s % 100 < 50) d += `M${x} ${y}h1v1h-1z`;
-    }
-  }
-  const finder = (x: number, y: number) => `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (modules.get(x, y)) d += `M${x} ${y}h1v1h-1z`;
   return (
-    <svg width={size} height={size} viewBox={`-1 -1 ${n + 2} ${n + 2}`} aria-hidden="true" className="hw-qr" shapeRendering="crispEdges">
-      <rect x="-1" y="-1" width={n + 2} height={n + 2} fill="#fff" />
+    <svg width={size} height={size} viewBox={`-2 -2 ${n + 4} ${n + 4}`} aria-hidden="true" className="hw-qr" shapeRendering="crispEdges">
+      <rect x="-2" y="-2" width={n + 4} height={n + 4} fill="#fff" />
       <path d={d} fill={dark} />
-      <path d={finder(0, 0) + finder(n - 7, 0) + finder(0, n - 7)} fill={dark} fillRule="evenodd" />
     </svg>
   );
 }
 
-/** Illustrated kebab wrap used as a stamp. `ghost` renders the faded empty slot. */
+/** Kebab stamp from the stamp library (mono, takes the pass ink). `ghost` renders the faded empty slot. */
 export function KebabStamp({ size = 34, ghost = false }: { size?: number; ghost?: boolean }) {
-  if (ghost) {
-    return (
-      <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M4 20c4-7 12-10 19-9 7 1 12 5 13 12 0 6-7 11-16 11-8 0-15-4-16-10Z" fill="#fff" opacity=".26" />
-      </svg>
-    );
-  }
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M6 16c4-5 11-7 17-6 6 1 11 5 12 9l-2 2c-3-3-8-5-13-5-5 0-10 2-12 4Z" fill="#5DB33E" />
-      <path d="M7 15c3-3 8-5 13-5M14 12c3-2 7-2 10-1M22 12c4 0 8 2 10 5" stroke="#3D8E25" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-      <path d="M7 18c5-4 12-5 18-3 4 1 8 3 9 6-5-2-11-3-16-2-4 1-8 2-11 3Z" fill="#7A2E10" />
-      <path d="M10 18c4-2 9-3 13-2M15 19c4-1 9-1 13 1" stroke="#A9471C" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-      <circle cx="14" cy="16" r="1.7" fill="#E2402B" /><circle cx="24" cy="14.5" r="1.7" fill="#E2402B" /><circle cx="30" cy="17.5" r="1.5" fill="#E2402B" />
-      <path d="M4 20c6-3 14-4 22-2 5 1 9 3 10 5 0 6-7 11-16 11-8 0-15-4-16-10 0-2 0-3 0-4Z" fill="#E9B46C" />
-      <path d="M5 22c7-2 15-2 22 0 4 1 7 2 8 3" stroke="#C98A3F" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-      <path d="M10 28c3 2 8 3 13 2" stroke="#D29A52" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-    </svg>
+    <span style={{ position: 'relative', display: 'block', width: size, height: size, color: '#fff' }}>
+      <IlloSvg data={stampsStampKebabMono} style={{ width: size, height: size, opacity: ghost ? 0.28 : 1 }} />
+      {!ghost && (
+        <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
+          <circle cx="31.5" cy="31.5" r="6" fill="#fff" />
+          <path d="M28.9 31.7L30.8 33.6L34.2 29.8" fill="none" stroke="#A80F1E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+    </span>
   );
 }
 
@@ -54,26 +42,6 @@ export function ShopLogo({ name, sub, size = 64 }: { name: string; sub: string; 
       <path d="M14 20h4M14 25h4M14 30h4M14 35h4" stroke="#7A0A13" strokeWidth="1.4" />
       <text x="40" y="38" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#111" fontFamily="inherit">{name}</text>
       <text x="40" y="46" textAnchor="middle" fontSize="5.5" fontWeight="600" fill="#555" fontFamily="inherit">{sub}</text>
-    </svg>
-  );
-}
-
-/** Food doodles pattern for the join page header. */
-export function DoodleHeader() {
-  return (
-    <svg className="hw-doodles" width="100%" height="100%" aria-hidden="true">
-      <defs>
-        <pattern id="hw-doodle" width="64" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
-          <g fill="none" stroke="#000" strokeOpacity=".28" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 18c0-6 6-9 11-9s11 3 11 9Z M5 22h24 M6 26c0 3 3 4 11 4s11-1 11-4" />
-            <path d="M40 6l4 16h6l4-16 M42 12h10" />
-            <path d="M44 34c4-2 10 0 10 5s-5 8-10 6-4-9 0-11Z M47 38l3 3" />
-            <path d="M10 38v14 M8 38h4 M10 42c-3 0-3 4 0 4" />
-            <circle cx="30" cy="46" r="3" />
-          </g>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#hw-doodle)" />
     </svg>
   );
 }
@@ -102,5 +70,6 @@ export const Ico = {
   cal: (s = 12) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="2" /></svg>,
   scan: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><rect x="8" y="8" width="3" height="3" fill="currentColor" /><rect x="13" y="8" width="3" height="3" fill="currentColor" /><rect x="8" y="13" width="3" height="3" fill="currentColor" /></svg>,
   gift: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9Zm0 0c2-4 6-4 6-1.5S14 9 12 9Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>,
-  pass: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="#fff" /><rect x="2" y="7" width="20" height="2.5" fill="#F5A623" /><rect x="2" y="10" width="20" height="2.5" fill="#E8453C" /><rect x="2" y="13" width="20" height="2.5" fill="#34A853" /><rect x="2" y="16" width="20" height="2.5" fill="#4285F4" /></svg>,
+  // generic pass glyph (monochrome): not the Apple Wallet app icon; the official badge goes in brands/badge-*
+  pass: (s = 16) => <svg width={s} height={s} viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M2 9.5h20M6 14h7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>,
 };

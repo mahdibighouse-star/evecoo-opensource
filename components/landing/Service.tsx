@@ -1,24 +1,38 @@
+'use client';
+
 import Link from 'next/link';
-import { getServerI18n } from '@/lib/i18n-server';
+import { useT } from '@/components/I18nProvider';
 import { Icon } from './Icon';
 import { LogoMark } from './Logo';
-import { QrMock, SectionHead } from './Features';
+import { SectionHead } from './Features';
+import './p8.css';
 
-export async function Service() {
-  const { t } = await getServerI18n();
+function Ticks() {
+  return (
+    <svg className="ticks" viewBox="0 0 18 10" width="15" height="9" fill="none" stroke="#12945A" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m1 5.5 3 3L10 1.5M8 8.5l.5.5L15 1.5" /></svg>
+  );
+}
+
+export function Service() {
+  const { t } = useT();
   return (
     <section className="sec alt2" id="service">
       <SectionHead eyebrow={t('landing.svc.eyebrow')} t1={t('landing.svc.title1')} t2={t('landing.svc.title2')} br sub={t('landing.svc.sub')} />
       <div className="svc">
         <article className="scard s-post" data-reveal>
           <span className="free"><Icon name="check_circle" size={20} fill />{t('landing.svc.post')}</span>
-          <div className="poster-big">
-            <i className="moon" />
-            <b>{t('landing.svc.poster1')}</b><strong>{t('landing.svc.poster2')}</strong>
-            <QrMock size={92} />
-            <small>{t('landing.svc.poster3')}</small>
+          <div className="stand-photo">
+            <img
+              src="/images/service-stand.webp"
+              srcSet="/images/service-stand-582.webp 582w, /images/service-stand.webp 1164w"
+              sizes="(max-width: 960px) 90vw, 380px"
+              width={1164}
+              height={1351}
+              loading="lazy"
+              decoding="async"
+              alt={t('landing.svc.standAlt')}
+            />
           </div>
-          <div className="stand" />
           <div className="stxt"><h3>{t('landing.svc.shipTitle')}</h3><p>{t('landing.svc.shipBody')}</p></div>
         </article>
         <article className="scard s-card" data-reveal>
@@ -37,9 +51,15 @@ export async function Service() {
           <div className="stxt"><h3>{t('landing.svc.setupTitle')}</h3><p>{t('landing.svc.setupBody')}</p></div>
         </article>
         <article className="scard s-chat" data-reveal>
-          <div className="svis chat">
-            <div className="bub out">{t('landing.svc.chat1')}<small>10:12</small></div>
-            <div className="bub in"><LogoMark size={18} />{t('landing.svc.chat2')}<small>10:14</small></div>
+          <div className="svis chat" aria-hidden="true">
+            <div className="msgr">
+              <div className="msgr-top"><LogoMark size={22} /><span><b>{t('common.appName')}</b><i className="dot" /></span></div>
+              <div className="msgr-body">
+                <div className="bub out">{t('landing.svc.chat1')}<small>10:12<Ticks /></small></div>
+                <div className="bub in">{t('landing.svc.chat2')}<small>10:14</small></div>
+              </div>
+              <div className="msgr-in"><span /><i><svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7h10M8 3l4 4-4 4" /></svg></i></div>
+            </div>
           </div>
           <div className="stxt"><h3>{t('landing.svc.stayTitle')}</h3><p>{t('landing.svc.stayBody')}</p></div>
         </article>

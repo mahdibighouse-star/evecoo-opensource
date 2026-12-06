@@ -1,11 +1,16 @@
+'use client';
+
 import Link from 'next/link';
-import { getServerI18n } from '@/lib/i18n-server';
+import { useT } from '@/components/I18nProvider';
 import { formatPrice } from '@/lib/i18n';
 import { Icon } from './Icon';
+import { IlloSvg } from '@/components/illustration/IlloSvg';
+import { iconsUiCheckCircle } from '@/components/illustration/illo-data';
 import { SectionHead } from './Features';
+import './p8.css';
 
-export async function Pricing() {
-  const { t, locale } = await getServerI18n();
+export function Pricing() {
+  const { t, locale } = useT();
   const items = Array.from({ length: 15 }, (_, i) => i + 1);
   return (
     <section className="sec alt" id="pricing">
@@ -15,7 +20,7 @@ export async function Pricing() {
           <div className="pn-top"><small className="ey">{t('landing.price.all')}</small><span className="free-pill"><i />{t('landing.price.free')}</span></div>
           <div className="amount"><b>{formatPrice(locale, 29)}</b><span>{t('landing.price.perMonth')}</span></div>
           <p>{t('landing.price.lt')}</p>
-          <ul>{[1, 2, 3].map((i) => <li key={i}><Icon name="check_circle" size={18} fill />{t(`landing.price.n${i}`)}</li>)}</ul>
+          <ul>{[1, 2, 3].map((i) => <li key={i}><IlloSvg data={iconsUiCheckCircle} className="ck" width={18} height={18} />{t(`landing.price.n${i}`)}</li>)}</ul>
           <div className="pn-cta">
             <Link href="/signup" className="btn btn-white btn-lg wide">{t('landing.price.cta')} <Icon name="arrow_forward" size={20} /></Link>
             <small>{t('landing.price.nocc')}</small>
@@ -23,7 +28,7 @@ export async function Pricing() {
         </div>
         <div className="pwhite">
           <small className="ey">{t('landing.price.included')}</small>
-          <ul>{items.map((i) => <li key={i}><Icon name="check_circle" size={20} fill />{t(`landing.price.i${i}`)}</li>)}</ul>
+          <ul>{items.map((i) => <li key={i}><IlloSvg data={iconsUiCheckCircle} className="ck" width={20} height={20} />{t(`landing.price.i${i}`)}</li>)}</ul>
           <p>{t('landing.price.foot')}</p>
         </div>
       </div>
@@ -31,8 +36,8 @@ export async function Pricing() {
   );
 }
 
-export async function Faq() {
-  const { t } = await getServerI18n();
+export function Faq() {
+  const { t } = useT();
   const cols = [[1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14]];
   return (
     <section className="sec faq" id="faq">

@@ -1,0 +1,41 @@
+Options -Indexes
+ErrorDocument 404 /404.html
+
+RewriteEngine On
+
+# API has its own front controller (api/.htaccess)
+RewriteRule ^api/ - [L]
+
+# Shell pages for dynamic ids
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^card/[^/]+/?$ card/index.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^join/[^/]+/?$ join/index.html [L]
+
+# /x -> /x/index.html (trailingSlash export)
+RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+RewriteRule ^(.+[^/])$ $1/index.html [L]
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "same-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  # 'unsafe-inline' scripts: the Next static export inlines its RSC bootstrap. No third-party fonts (icons are inline SVG).
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Only over TLS (mod_ssl / LiteSpeed set HTTPS=on); never sent on plain HTTP.
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "^/_next/static/" NEXT_STATIC=1
+    Header set Cache-Control "public, max-age=31536000, immutable" env=NEXT_STATIC
+  </IfModule>
+</IfModule>
+
+# Compress text responses (the landing HTML inlines its SVG art: ~530 KB raw, ~55 KB gzipped)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>

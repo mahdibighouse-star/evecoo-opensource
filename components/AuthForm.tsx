@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useT } from '@/components/I18nProvider';
 import { Wordmark } from '@/components/landing/Logo';
 import { api, ApiClientError, setToken } from '@/lib/client';
@@ -44,6 +45,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
 
   return (
     <main className="auth-wrap">
+      <div className="locale-dock"><LocaleSwitcher /></div>
       <div style={{ marginBottom: 24 }}><Wordmark name={t('common.appName')} /></div>
       <form className="auth-card" onSubmit={onSubmit}>
         <h1>{t(`auth.${mode}.title`)}</h1>

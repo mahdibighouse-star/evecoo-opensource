@@ -1,7 +1,10 @@
+'use client';
+
 import Link from 'next/link';
-import { getServerI18n } from '@/lib/i18n-server';
+import { useT } from '@/components/I18nProvider';
 import { Wordmark } from './Logo';
 import { Icon } from './Icon';
+import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 
 const LINKS = [
   ['features', '#features'],
@@ -13,8 +16,8 @@ const LINKS = [
   ['support', '#support'],
 ] as const;
 
-export async function SiteNav({ announce = true }: { announce?: boolean }) {
-  const { t } = await getServerI18n();
+export function SiteNav({ announce = true }: { announce?: boolean }) {
+  const { t } = useT();
   return (
     <>
       {announce && (
@@ -32,6 +35,7 @@ export async function SiteNav({ announce = true }: { announce?: boolean }) {
               <a key={k} href={`/${href}`}>{t(`nav.${k}`)}</a>
             ))}
           </nav>
+          <LocaleSwitcher className="nav-locale" />
           <div className="nav-cta">
             <Link href="/login" className="nav-login">{t('nav.login')}</Link>
             <Link href="/signup" className="btn btn-sm">{t('nav.start')}</Link>
@@ -52,8 +56,8 @@ export async function SiteNav({ announce = true }: { announce?: boolean }) {
   );
 }
 
-export async function SiteFooter() {
-  const { t } = await getServerI18n();
+export function SiteFooter() {
+  const { t } = useT();
   const cols: [string, [string, string][]][] = [
     ['product', [['how', '/#how'], ['pricing', '/#pricing'], ['faq', '/#faq']]],
     ['resources', [['benefits', '/#benefits'], ['features', '/#features'], ['compare', '/#service'], ['industries', '/#benefits'], ['blog', '/']]],
@@ -69,7 +73,7 @@ export async function SiteFooter() {
           </div>
           {cols.map(([title, items]) => (
             <div key={title}>
-              <h4>{t(`footer.${title}`)}</h4>
+              <h3>{t(`footer.${title}`)}</h3>
               <ul>
                 {items.map(([k, href]) => (
                   <li key={k}><Link href={href}>{t(`footer.${k}`)}</Link></li>
@@ -81,7 +85,7 @@ export async function SiteFooter() {
         <div className="footer-bottom">
           <span>{t('footer.copy')}</span>
           <span className="footer-contact">
-            <a href="mailto:hello@evecoo.app">{t('footer.mail')}</a>
+            <a href="mailto:hello@biome.app">{t('footer.mail')}</a>
             <Link href="/login">{t('footer.login')}</Link>
             <a href="#support">{t('footer.whatsapp')}</a>
           </span>
