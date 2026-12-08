@@ -23,6 +23,7 @@
   "errors.validation.email": "\"{field}\" must be a valid email address.",
   "errors.validation.color": "\"{field}\" must be a color like #1F6F5B.",
   "errors.validation.image": "\"{field}\" must be a PNG, JPEG or WebP image (max 45 KB after resizing).",
+  "errors.validation.icon": "\"{field}\" must be one of the stamp icons, or your own uploaded icon.",
   "errors.validation.date": "\"{field}\" must be a real date in the format YYYY-MM-DD.",
   "errors.validation.now": "\"{field}\" must be a valid date and time.",
   "defaults.cardName": "Stamp card",

@@ -58,7 +58,7 @@ final class Loyalty
     {
         $r = Db::one(
             'SELECT c.id AS id, c.name AS name, c.stamps AS stamps, b.stamps_required AS req, b.card_reward AS reward, '
-            . 'b.name AS business_name, b.card_name AS card_name, b.card_color AS color '
+            . 'b.name AS business_name, b.card_name AS card_name, b.card_color AS color, b.id AS business_id '
             . 'FROM customers c JOIN businesses b ON b.id = c.business_id WHERE c.id = ?',
             [$customerId],
         );
@@ -75,7 +75,7 @@ final class Loyalty
             'businessName' => (string) $r['business_name'],
             'cardName' => (string) $r['card_name'],
             'color' => (string) $r['color'],
-        ];
+        ] + CardAssets::get((string) $r['business_id']);
     }
 
     /** @return array{stamps:int,req:int} customer row, locked FOR UPDATE on MySQL; 404 for another tenant's customer. */

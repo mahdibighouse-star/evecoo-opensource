@@ -70,4 +70,56 @@ final class CardAssetsTest extends TestCase
         $this->assertNull(CardAssets::get($b['businessId'])['logo']);
         $this->assertCount(16, CardAssets::ICONS);
     }
+
+    public function testLogoUploadRoutes(): void
+    {
+        $b = $this->seedBusiness();
+        $s = $this->seedStaff($b['businessId']);
+        $other = $this->seedBusiness();
+        $logo = self::url('image/png', self::PNG);
+        $path = '/api/card/image/logo';
+
+        $this->assertSame(401, $this->req('PUT', $path, ['data' => $logo])->status);
+        $this->assertSame(403, $this->req('PUT', $path, ['data' => $logo], $s['token'])->status);
+        $this->assertSame(400, $this->req('PUT', $path, ['data' => self::url('image/svg+xml', '<svg/>')], $b['token'])->status);
+        $this->assertSame(404, $this->req('PUT', '/api/card/image/banner', ['data' => $logo], $b['token'])->status);
+
+        $r = $this->req('PUT', $path, ['data' => $logo], $b['token']);
+        $this->assertSame(200, $r->status);
+        $this->assertSame($logo, self::body($r)['logo']);
+        $this->assertSame($logo, self::body($this->req('GET', '/api/public/card/' . $b['businessId']))['logo']);
+        $this->assertNull(self::body($this->req('GET', '/api/public/card/' . $other['businessId']))['logo']);
+
+        $this->assertSame(403, $this->req('DELETE', $path, null, $s['token'])->status);
+        $d = $this->req('DELETE', $path, null, $b['token']);
+        $this->assertSame(200, $d->status);
+        $this->assertNull(self::body($d)['logo']);
+    }
+
+    public function testStampImageAndIcon(): void
+    {
+        $b = $this->seedBusiness();
+        $card = ['name' => 'Club', 'reward' => 'Free tea', 'stampsRequired' => 6, 'color' => '#AABBCC'];
+        $put = fn (array $extra) => $this->req('PUT', '/api/card', $card + $extra, $b['token']);
+
+        $this->assertSame(400, $put(['icon' => 'custom'])->status, 'custom needs an uploaded image');
+        $this->assertSame(400, $put(['icon' => 'unicorn'])->status);
+        $this->assertSame(400, $put(['icon' => 5])->status);
+        $this->assertSame('pizza', self::body($put(['icon' => 'pizza']))['icon']);
+        $this->assertSame('pizza', self::body($put([]))['icon'], 'omitted icon keeps the current one');
+
+        $img = self::url('image/webp', self::WEBP);
+        $u = self::body($this->req('PUT', '/api/card/image/stamp', ['data' => $img], $b['token']));
+        $this->assertSame('custom', $u['icon']);
+        $this->assertSame($img, $u['stampImage']);
+
+        $c = $this->seedCustomer($b['businessId']);
+        $pass = self::body($this->req('GET', "/api/pass/$c/apple"));
+        $this->assertSame(['custom', null, $img], [$pass['icon'], $pass['logo'], $pass['stampImage']]);
+
+        $d = self::body($this->req('DELETE', '/api/card/image/stamp', null, $b['token']));
+        $this->assertNull($d['icon']);
+        $this->assertNull($d['stampImage']);
+        $this->assertNull(self::body($put(['icon' => null]))['icon']);
+    }
 }

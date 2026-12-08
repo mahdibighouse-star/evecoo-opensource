@@ -23,6 +23,7 @@
   "errors.validation.email": "« {field} » doit être une adresse e-mail valide.",
   "errors.validation.color": "« {field} » doit être une couleur du type #1F6F5B.",
   "errors.validation.image": "« {field} » doit être une image PNG, JPEG ou WebP (45 Ko max après redimensionnement).",
+  "errors.validation.icon": "« {field} » doit être une des icônes de tampon, ou votre propre icône importée.",
   "errors.validation.date": "« {field} » doit être une date réelle au format AAAA-MM-JJ.",
   "errors.validation.now": "« {field} » doit être une date et une heure valides.",
   "defaults.cardName": "Carte de fidélité",
