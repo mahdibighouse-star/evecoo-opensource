@@ -42,7 +42,8 @@ Errors: `{"error":"<code>","message":"<localized>"}`. Auth is `Authorization: Be
 | POST `/api/auth/signup` | none | `{email,password(8-200),businessName}` | 201 `{token,businessId}` |
 | POST `/api/auth/login` | none | `{email,password}` | 200 `{token,role}` |
 | GET `/api/auth/me` | any | | `{email,role,businessId,businessName}` |
-| GET / PUT `/api/card` | any / owner | `{name,reward,stampsRequired(2-20),color(#rrggbb)}` | `Card` |
+| GET / PUT `/api/card` | any / owner | `{name,reward,stampsRequired(2-20),color(#rrggbb),icon?}` (`icon`: one of the 16 stamp names, `custom` once an own stamp image exists, or null; omitted = unchanged) | `Card` (+ `icon`, `logo`, `stampImage`) |
+| PUT / DELETE `/api/card/image/:kind` | owner | `kind` = `logo` or `stamp`; PUT `{data}` = `data:image/png\|jpeg\|webp;base64,…` ≤ 45 000 bytes, magic bytes checked (the dashboard resizes in the browser) | `Card` |
 | GET `/api/public/card/:businessId` | none | | `PublicCard` |
 | POST / GET `/api/staff` | owner | `{email,password}` | 201 `{id}` / `[{id,email}]` |
 | POST `/api/customers` | none | `{businessId,name,birthday?}` | 201 `{customerId,passUrl}` |

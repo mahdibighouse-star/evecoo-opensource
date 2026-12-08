@@ -22,13 +22,14 @@ final class Card
             'reward' => (string) $r['card_reward'],
             'stampsRequired' => (int) $r['stamps_required'],
             'color' => (string) $r['card_color'],
-        ];
+        ] + CardAssets::get($businessId);
     }
 
     public static function get(string $businessId): array
     {
         $p = self::getPublic($businessId);
-        return ['name' => $p['name'], 'reward' => $p['reward'], 'stampsRequired' => $p['stampsRequired'], 'color' => $p['color']];
+        unset($p['businessId'], $p['businessName']);
+        return $p;
     }
 
     public static function update(string $businessId, array $card): array
@@ -39,6 +40,7 @@ final class Card
             'UPDATE businesses SET card_name = ?, card_reward = ?, stamps_required = ?, card_color = ? WHERE id = ?',
             [$card['name'], $card['reward'], $card['stampsRequired'], $card['color'], $businessId],
         );
+        if (array_key_exists('icon', $card)) CardAssets::setIcon($businessId, $card['icon']);
         return self::get($businessId);
     }
 }

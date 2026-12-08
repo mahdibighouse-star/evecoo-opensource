@@ -100,3 +100,33 @@
 .panel :global(.input) { border-radius: 14px; }
 .panel :global(.btn) { border-radius: 9999px; }
 .side :global(.btn) { border-radius: 9999px; }
+
+/* Card branding: logo + stamp icon picker */
+.hint { color: var(--muted, #3A4160); font-size: .85rem; margin: 6px 0 0; }
+.logoThumb { width: 48px; height: 48px; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid var(--border, #D7DDE7); }
+.fileBtn { position: relative; overflow: hidden; cursor: pointer; }
+.fileBtn:focus-within { outline: 2px solid var(--brand, #6D3BF5); outline-offset: 2px; }
+.fileInput { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.iconSet { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+.iconGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.iconOpt { display: grid; place-items: center; aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--border, #D7DDE7); background: #fff; cursor: pointer; padding: 6px; }
+.iconOpt > svg, .iconOpt > img { width: 100%; height: 100%; object-fit: contain; }
+.iconOpt:focus-within { outline: 2px solid var(--brand, #6D3BF5); outline-offset: 2px; }
+.iconOn { border-color: var(--brand, #6D3BF5); background: var(--brand-soft, #F1EBFE); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Join QR + printable poster (A5, see @page in app/globals.css) */
+.qr { width: 180px; max-width: 100%; background: #fff; padding: 8px; border-radius: 14px; border: 1px solid var(--border, #D7DDE7); margin: 0 0 12px; }
+.qr > svg, .posterQr > svg { display: block; width: 100%; height: auto; }
+.poster { display: none; }
+@media print {
+  .poster {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6mm;
+    position: fixed; inset: 0; text-align: center; color: #111; background: #fff;
+  }
+  .posterLogo { max-width: 40mm; max-height: 30mm; object-fit: contain; }
+  .posterName { font-size: 20pt; font-weight: 700; margin: 0; }
+  .posterQr { width: 85mm; }
+  .posterCta { font-size: 24pt; font-weight: 800; margin: 0; }
+  .posterSub { font-size: 11pt; margin: 0; color: #333; }
+}

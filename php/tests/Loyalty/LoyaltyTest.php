@@ -15,14 +15,14 @@ final class LoyaltyTest extends TestCase
         $this->assertSame(401, $this->req('GET', '/api/card')->status);
         $g = $this->req('GET', '/api/card', null, $s['token']);
         $this->assertSame(200, $g->status);
-        $this->assertSame(['name', 'reward', 'stampsRequired', 'color'], array_keys(self::body($g)));
+        $this->assertSame(['name', 'reward', 'stampsRequired', 'color', 'icon', 'logo', 'stampImage'], array_keys(self::body($g)));
         $card = ['name' => 'Club', 'reward' => 'Free tea', 'stampsRequired' => 6, 'color' => '#AABBCC'];
         $this->assertSame(403, $this->req('PUT', '/api/card', $card, $s['token'])->status);
         $this->assertSame(401, $this->req('PUT', '/api/card', ['bad' => 1])->status);
         $this->assertSame(403, $this->req('PUT', '/api/card', ['bad' => 1], $s['token'])->status);
         $p = $this->req('PUT', '/api/card', $card, $b['token']);
         $this->assertSame(200, $p->status);
-        $this->assertSame($card, self::body($p));
+        $this->assertSame($card + ['icon' => null, 'logo' => null, 'stampImage' => null], self::body($p));
         $this->assertSame(6, self::body($this->req('GET', '/api/card', null, $s['token']))['stampsRequired']);
         // same values again still succeeds
         $this->assertSame(200, $this->req('PUT', '/api/card', $card, $b['token'])->status);
@@ -44,7 +44,7 @@ final class LoyaltyTest extends TestCase
         $r = $this->req('GET', '/api/public/card/' . $b['businessId']);
         $this->assertSame(200, $r->status);
         $body = self::body($r);
-        $this->assertSame(['businessId', 'businessName', 'name', 'reward', 'stampsRequired', 'color'], array_keys($body));
+        $this->assertSame(['businessId', 'businessName', 'name', 'reward', 'stampsRequired', 'color', 'icon', 'logo', 'stampImage'], array_keys($body));
         $this->assertSame('Cafe X', $body['businessName']);
         $this->assertSame(10, $body['stampsRequired']);
         $this->assertSame(404, $this->req('GET', '/api/public/card/nope')->status);
@@ -148,7 +148,7 @@ final class LoyaltyTest extends TestCase
             $this->assertSame(200, $r->status);
             $p = self::body($r);
             $this->assertSame(
-                ['platform', 'serialNumber', 'stamps', 'stampsRequired', 'reward', 'businessName', 'customerName', 'cardName', 'color', 'redeemable', 'barcode'],
+                ['platform', 'serialNumber', 'stamps', 'stampsRequired', 'reward', 'businessName', 'customerName', 'cardName', 'color', 'redeemable', 'barcode', 'icon', 'logo', 'stampImage'],
                 array_keys($p),
             );
             $this->assertSame($platform, $p['platform']);

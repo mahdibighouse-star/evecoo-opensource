@@ -27,8 +27,12 @@ export default function StampCard(p: {
   qrSvg?: string;
   qrHint?: string;
   qrAlt?: string;
-  /** Stamp icon from the library; the card setting that picks it comes later. */
+  /** Stamp icon from the library. */
   stamp?: StampName;
+  /** Owner logo (data URL); replaces the first-letter monogram. */
+  logo?: string | null;
+  /** Owner-uploaded stamp image (data URL). */
+  stampImage?: string | null;
 }) {
   const ink = inkFor(p.color);
   const filled = Math.max(0, Math.min(p.stamps, p.stampsRequired));
@@ -37,7 +41,9 @@ export default function StampCard(p: {
     <div className={s.pass} style={style}>
       <div className={s.head}>
         <div className={s.brand}>
-          <span className={s.logo} aria-hidden="true">{(p.businessName.trim()[0] ?? '·').toUpperCase()}</span>
+          {p.logo
+            ? <img className={s.logoImg} src={p.logo} alt="" />
+            : <span className={s.logo} aria-hidden="true">{(p.businessName.trim()[0] ?? '·').toUpperCase()}</span>}
           <span className={s.biz}>{p.businessName}</span>
         </div>
         <div className={s.counter}>
@@ -48,6 +54,7 @@ export default function StampCard(p: {
       <div className={s.strip}>
         <StampGrid
           name={p.stamp ?? 'star'}
+          image={p.stampImage ?? undefined}
           n={p.stampsRequired}
           filled={filled}
           size={44}

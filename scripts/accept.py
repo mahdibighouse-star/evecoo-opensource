@@ -7,6 +7,7 @@ Usage: python3 scripts/accept.py https://<domain>      (live; creates 2 test bus
 Live Hostinger Agency ignores .htaccess, so by default routes are called as /api/index.php/<route>.
 Exit code 0 only when every check passes.
 """
+import base64
 import json
 import sys
 import time
@@ -165,6 +166,25 @@ def main():
     s, j = call("GET", "/stats", token=tok_a)
     check("stats shape", s == 200 and j.get("customers") == 1 and len(j.get("visitsByHour", [])) == 24
           and len(j.get("visitsByWeekday", [])) == 7 and "returningPercent" in j, (s, j))
+
+    # Card branding (logo, stamp icon). A minimal PNG: signature + IHDR chunk.
+    png = "data:image/png;base64," + base64.b64encode(
+        b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x06\0\0\0\x1f\x15\xc4\x89").decode()
+    s, j = call("PUT", "/card/image/logo", {"data": png}, tok_a)
+    check("owner uploads logo", s == 200 and j.get("logo") == png, (s, j))
+
+    s, j = call("PUT", "/card/image/logo", {"data": "data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSkvPg=="}, tok_a)
+    check("SVG/non-image upload rejected 400", s == 400, (s, j))
+
+    s, j = call("PUT", "/card/image/logo", {"data": png}, tok_s)
+    s2, j2 = call("DELETE", "/card/image/logo", token=tok_b)
+    s3, j3 = call("GET", "/public/card/" + str(biz_a))
+    check("staff cannot upload (403); other shop cannot remove A's logo", s == 403 and s2 == 200
+          and j3.get("logo") == png, ((s, j), (s2, j2)))
+
+    call("PUT", "/card", dict(card, icon="pizza"), tok_a)
+    s, j = call("GET", "/public/card/" + str(biz_a))
+    check("public card shows logo + chosen icon", s == 200 and j.get("logo") == png and j.get("icon") == "pizza", (s, j))
 
 
 if __name__ == "__main__":

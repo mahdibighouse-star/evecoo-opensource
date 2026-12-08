@@ -42,4 +42,11 @@ describe('StampGrid', () => {
   it('does not pop on first render', () => {
     expect(renderToStaticMarkup(<StampGrid name="paw" n={5} filled={5} />)).not.toContain('is-pop');
   });
+
+  it('uses the owner image instead of the library glyph, empty slots faded', () => {
+    const src = 'data:image/png;base64,iVBORw0KGgo=';
+    const html = renderToStaticMarkup(<StampGrid name="star" n={4} filled={1} image={src} />);
+    expect(html.match(/<img [^>]*src="data:image\/png;base64,iVBORw0KGgo="/g)).toHaveLength(4);
+    expect(html.match(/stamp-img is-empty/g)).toHaveLength(3);
+  });
 });

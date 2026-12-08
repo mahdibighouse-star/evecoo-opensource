@@ -24,6 +24,9 @@ final class Pass
             'color' => $v['color'],
             'redeemable' => $v['redeemable'],
             'barcode' => ['format' => 'QR', 'message' => $v['customerId']],
+            'icon' => $v['icon'],
+            'logo' => $v['logo'],
+            'stampImage' => $v['stampImage'],
         ];
     }
 }
