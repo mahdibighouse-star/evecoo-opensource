@@ -17,7 +17,7 @@ npm ci
 npm run build                 # static export -> out/
 scripts/build-bundle.sh       # -> dist/public_html/ and dist/evecoo-hostinger.zip
 EVECOO_CONFIG=$PWD/php/config.local.php php -S 127.0.0.1:8080 -t dist/public_html php/router.php
-python3 /home/user/bench/accept.py http://127.0.0.1:8080   # optional end-to-end acceptance check
+python3 scripts/accept.py http://127.0.0.1:8080 --plain  # optional end-to-end acceptance check
 ```
 
 `npm run bundle` does build + bundle in one step. `php/router.php` is a dev-only stand-in for `deploy/htaccess.root`; `php/config.local.php` uses a SQLite file in the system temp dir and effectively disables rate limits.
@@ -88,7 +88,7 @@ The client IP is `REMOTE_ADDR`; set `ip_header` (for example `HTTP_CF_CONNECTING
 2. In hPanel create a MySQL database and user (the app connects to `localhost`) and select PHP 8.2 or newer for the site.
 3. Upload and extract the zip into the site's `public_html` (File Manager or `hostinger up dist/public_html --domain <domain>`).
 4. Create `evecoo-config.php` in the directory above `public_html` from `config.sample.php` with the database name, user and a generated password. The schema is created automatically on the first request (marker `api/_app/var/schema-1.ok`; make `api/_app/var` writable).
-5. Check `https://<domain>/api/health`, then run `python3 /home/user/bench/accept.py https://<domain>` against the live site (it creates test businesses).
+5. Check `https://<domain>/api/health`, then run `python3 scripts/accept.py https://<domain>` against the live site (it creates test businesses).
 
 Requirements: Apache or LiteSpeed with `mod_rewrite` and `.htaccess` enabled, PHP extensions `pdo_mysql` and `mbstring`.
 
