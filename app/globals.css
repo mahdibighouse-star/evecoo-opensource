@@ -172,4 +172,9 @@ textarea.input { border-radius: var(--radius-sm); }
 .locale-dock { position: fixed; top: 12px; right: 12px; z-index: 60; }
 html.i18n-pending body { visibility: hidden; }
 
+/* Join poster (dashboard): when a page holds one, printing shows only the poster. */
 @page { size: A5 portrait; margin: 10mm; }
+@media print {
+  body:has(.print-poster) * { visibility: hidden; }
+  body:has(.print-poster) .print-poster, body:has(.print-poster) .print-poster * { visibility: visible; }
+}

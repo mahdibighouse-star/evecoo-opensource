@@ -71,7 +71,7 @@ export default function JoinLink({ businessId }: { businessId: string }) {
       </div>
 
       {qr && (
-        <div className={s.poster} aria-hidden="true">
+        <div className={`${s.poster} print-poster`} aria-hidden="true">
           {card?.logo && <img className={s.posterLogo} src={card.logo} alt="" />}
           <p className={s.posterName}>{card?.name}</p>
           <div className={s.posterQr} dangerouslySetInnerHTML={{ __html: qr }} />
