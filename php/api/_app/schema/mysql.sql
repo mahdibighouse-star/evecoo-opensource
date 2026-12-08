@@ -97,3 +97,13 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   PRIMARY KEY (bucket),
   KEY idx_rate_limits_window (window_start)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS card_assets (
+  business_id VARCHAR(22) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  stamp_icon VARCHAR(32) NULL,
+  logo MEDIUMTEXT NULL,
+  stamp_image MEDIUMTEXT NULL,
+  updated_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  PRIMARY KEY (business_id),
+  CONSTRAINT fk_card_assets_business FOREIGN KEY (business_id) REFERENCES businesses (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -11,7 +11,7 @@ defined('EVECOO') || exit;
  */
 final class Db
 {
-    public const SCHEMA_VERSION = 1;
+    public const SCHEMA_VERSION = 2;
 
     private static ?\PDO $pdo = null;
     private static ?string $driver = null;
@@ -58,7 +58,7 @@ final class Db
     {
         $pdo = self::pdo();
         if (self::$driver === 'sqlite') {
-            $have = $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'rate_limits'")->fetchColumn();
+            $have = $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'card_assets'")->fetchColumn();
             if ((int) $have === 0) self::applySchema();
             return;
         }

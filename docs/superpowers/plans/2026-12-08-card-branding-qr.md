@@ -14,7 +14,7 @@ returned inside the existing card / pass JSON and rendered only via `<img src>`.
 ## Global Constraints
 - Allowed upload types: `data:image/png|jpeg|webp;base64,` only; decoded ≤ 45 000 bytes; magic bytes must match.
 - Browser resize: logo longest side 400 px, stamp 128 px, WebP (PNG fallback).
-- Icon values: one of `STAMP_NAMES` (18), `"custom"` (only if a stamp image exists), or null.
+- Icon values: one of `STAMP_NAMES` (16), `"custom"` (only if a stamp image exists), or null.
 - Every user-visible string in `messages/en.json` + `messages/fr.json` (key parity enforced by `npm test`).
 - Commits authored as the repo's configured user; no Claude/co-author trailers.
 
@@ -33,7 +33,7 @@ Create `php/api/_app/src/CardAssets.php`; Test `php/tests/Loyalty/CardAssetsTest
 **Produces:** `CardAssets::validateImage(string $dataUrl): string` (400 `validation_error` on bad input, returns
 normalised URL); `CardAssets::get(string $businessId): array{icon:?string,logo:?string,stampImage:?string}`;
 `CardAssets::setImage(string $businessId, 'logo'|'stamp', ?string $dataUrl): void`;
-`CardAssets::setIcon(string $businessId, ?string $icon): void`; `CardAssets::ICONS` (18 names).
+`CardAssets::setIcon(string $businessId, ?string $icon): void`; `CardAssets::ICONS` (16 names).
 - [ ] Tests: valid tiny PNG/JPEG/WebP accepted; `image/svg+xml`, `text/html`, non-base64, >45 000 bytes, mismatched
   magic → ApiError 400; get() of a shop with no row → all null.
 - [ ] Implement; run `vendor/bin/phpunit --filter CardAssets` → PASS. Commit.
@@ -61,7 +61,7 @@ businessId, businessName); routes `PUT|DELETE /api/card/image/{kind}`; pass JSON
 (`resizeToDataUrl(file: File, maxSide: number): Promise<string>`); messages en/fr `dashboard.card.logo*`,
 `dashboard.card.icon*`.
 - [ ] Logo: file input (accept png/jpeg/webp) → resize 400 → `PUT /api/card/image/logo`; Remove button → DELETE.
-- [ ] Icon picker: radio grid of 18 (accessible names), "Your own" tile → upload (128) ; Save sends `icon`.
+- [ ] Icon picker: radio grid of 16 (accessible names), "Your own" tile → upload (128) ; Save sends `icon`.
 - [ ] Preview shows logo + icon live. `npm test` + `npm run typecheck` → PASS. Commit.
 
 ### Task 5: Join QR + poster

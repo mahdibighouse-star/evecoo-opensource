@@ -8,7 +8,7 @@ customers to join instantly by scanning a QR at the counter instead of typing a 
 
 ## Goals
 1. Owner uploads a **logo** (PNG/JPG/WebP); it shows on the card instead of the first-letter monogram.
-2. Owner picks a **stamp icon** from the existing library of 18 (`public/illustrations/stamps`, `STAMP_NAMES`).
+2. Owner picks a **stamp icon** from the existing library of 16 (`public/illustrations/stamps`, `STAMP_NAMES`).
 3. Owner can **upload their own stamp icon** when none fits; filled stamps show it in full, empty ones faded.
 4. Dashboard → Join section shows a **QR of the join link** with **Download (PNG)** and **Print poster** (A5:
    logo, card name, QR, "Scannez pour rejoindre" / "Scan to join").
@@ -49,7 +49,7 @@ Rendered only through `<img src>` (never innerHTML), so it cannot execute.
 
 **Frontend.** `StampGrid` gets an optional `image` (data URL) that replaces the library glyph (empty = faded).
 `StampCard` / `WalletPass` get `logo` and `icon`/`stampImage`. `CardEditor`: logo upload + remove, icon picker
-(grid of 18 + "Your own" upload), live preview. `JoinLink`: QR (existing `qrcode` dep) + Download PNG + Print poster
+(grid of 16 + "Your own" upload), live preview. `JoinLink`: QR (existing `qrcode` dep) + Download PNG + Print poster
 (print-only CSS block, `window.print()`).
 
 **Tests.** PHPUnit for `CardAssets` validation and the routes; `accept.py` +4 checks (upload logo, reject

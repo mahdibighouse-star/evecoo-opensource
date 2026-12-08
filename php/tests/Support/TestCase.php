@@ -22,7 +22,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
 {
     private const TABLES = [
         'message_recipients', 'automation_log', 'messages', 'stamp_events', 'sessions', 'customers', 'users',
-        'businesses', 'rate_limits',
+        'card_assets', 'businesses', 'rate_limits',
     ];
 
     private static ?string $configFile = null;

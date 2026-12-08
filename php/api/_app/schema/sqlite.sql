@@ -87,3 +87,11 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 );
 
 CREATE INDEX IF NOT EXISTS idx_rate_limits_window ON rate_limits (window_start);
+
+CREATE TABLE IF NOT EXISTS card_assets (
+  business_id TEXT NOT NULL PRIMARY KEY REFERENCES businesses (id),
+  stamp_icon TEXT NULL,
+  logo TEXT NULL,
+  stamp_image TEXT NULL,
+  updated_at TEXT NOT NULL
+);
