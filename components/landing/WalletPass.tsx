@@ -214,7 +214,8 @@ export function WalletPass(p: WalletPassProps) {
   const id = shortCardId(p.cardId ?? pass.slug + pass.name);
   const bk = p.back ?? {};
 
-  const mark = pass.logo ? <img className="wp-mark wp-mark-img" src={pass.logo} alt="" /> : pass.mark ? <IlloSvg data={pass.mark} className="wp-mark" /> : <span className="wp-mark wp-mark-plain" aria-hidden="true">{(pass.name.trim()[0] ?? '·').toUpperCase()}</span>;
+  const logoMark = pass.logo ? <img className="wp-mark wp-mark-img" src={pass.logo} alt="" /> : null;
+  const mark = logoMark ?? (pass.mark ? <IlloSvg data={pass.mark} className="wp-mark" /> : <span className="wp-mark wp-mark-plain" aria-hidden="true">{(pass.name.trim()[0] ?? '·').toUpperCase()}</span>);
   const showQrFront = !flipOn;
   const label = p.ariaLabel ?? (v2 ? t('wallet.aria', { name: pass.name, a: k, b: n }) : undefined);
 
