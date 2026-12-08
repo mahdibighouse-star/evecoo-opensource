@@ -1,6 +1,15 @@
 export type Role = 'owner' | 'staff';
 export type SessionUser = { id: string; email: string; role: Role; businessId: string; businessName: string };
-export type Card = { name: string; reward: string; stampsRequired: number; color: string };
+export type Card = {
+  name: string;
+  reward: string;
+  stampsRequired: number;
+  color: string;
+  /** Library stamp name, 'custom' (owner image) or null. */
+  icon: string | null;
+  logo: string | null;
+  stampImage: string | null;
+};
 export type PublicCard = Card & { businessId: string; businessName: string };
 export type StampResult = { stamps: number; redeemable: boolean };
 export type CustomerView = {
@@ -26,6 +35,9 @@ export type PassJson = {
   color: string;
   redeemable: boolean;
   barcode: { format: 'QR'; message: string };
+  icon: string | null;
+  logo: string | null;
+  stampImage: string | null;
 };
 export type MessageKind = 'broadcast' | 'winback' | 'birthday' | 'welcome';
 export type MessageSummary = {

@@ -73,6 +73,8 @@ img, svg { max-width: 100%; }
 .stamp-slots { display: grid; grid-template-columns: repeat(auto-fill, var(--stamp-size, 40px)); gap: 8px; justify-content: center; }
 .stamp-slot { position: relative; display: block; width: var(--stamp-size, 40px); height: var(--stamp-size, 40px); }
 .stamp-slot > .illo { width: 100%; height: 100%; display: block; }
+.stamp-slot > .stamp-img { width: 100%; height: 100%; display: block; object-fit: contain; border-radius: 50%; }
+.stamp-slot > .stamp-img.is-empty { opacity: .3; filter: grayscale(1); }
 .stamp-slots.is-mono .stamp-slot:not(.is-filled) > .illo { opacity: .3; }
 .stamp-notch-mono { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stamp-slot.is-pop > .illo, .stamp-slot.is-pop > .stamp-notch-mono { animation: stamp-pop 260ms cubic-bezier(.2, .9, .3, 1.2) both; }

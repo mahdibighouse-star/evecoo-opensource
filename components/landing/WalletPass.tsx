@@ -214,7 +214,7 @@ export function WalletPass(p: WalletPassProps) {
   const id = shortCardId(p.cardId ?? pass.slug + pass.name);
   const bk = p.back ?? {};
 
-  const mark = pass.mark ? <IlloSvg data={pass.mark} className="wp-mark" /> : <span className="wp-mark wp-mark-plain" aria-hidden="true">{(pass.name.trim()[0] ?? '·').toUpperCase()}</span>;
+  const mark = pass.logo ? <img className="wp-mark wp-mark-img" src={pass.logo} alt="" /> : pass.mark ? <IlloSvg data={pass.mark} className="wp-mark" /> : <span className="wp-mark wp-mark-plain" aria-hidden="true">{(pass.name.trim()[0] ?? '·').toUpperCase()}</span>;
   const showQrFront = !flipOn;
   const label = p.ariaLabel ?? (v2 ? t('wallet.aria', { name: pass.name, a: k, b: n }) : undefined);
 
@@ -239,7 +239,7 @@ export function WalletPass(p: WalletPassProps) {
           </button>
         )}
       </div>
-      {!compact && <StampGrid className="wp-stamps" name={pass.stamp} n={n} filled={k} tone="mono" style={grid} />}
+      {!compact && <StampGrid className="wp-stamps" name={pass.stamp} n={n} filled={k} tone="mono" style={grid} image={pass.stampImage ?? undefined} />}
       {progressOn && (
         <div className={`wp-prog${ready ? ' is-ready' : ''}`}>
           <span className="wp-ring" role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={k} aria-label={t('landing.passes.lblProg')}>

@@ -21,6 +21,8 @@ export type StampGridProps = {
   style?: CSSProperties;
   /** Accessible name, e.g. "3 of 8 stamps". Without it the grid is decorative. */
   label?: string;
+  /** Owner-uploaded stamp (data URL); replaces the library glyph. Empty slots show it faded. */
+  image?: string;
 };
 
 /**
@@ -29,7 +31,7 @@ export type StampGridProps = {
  * prefers-reduced-motion switches the animation off. Filled slots also carry a check notch so
  * the state never relies on colour alone.
  */
-export function StampGrid({ name, n, filled, size = 40, tone = 'color', columns, className, style, label }: StampGridProps) {
+export function StampGrid({ name, n, filled, size = 40, tone = 'color', columns, className, style, label, image }: StampGridProps) {
   const k = Math.max(0, Math.min(filled, n));
   const prev = useRef(k);
   const popFrom = k > prev.current ? prev.current : k; // slots in [popFrom, k) were just stamped
@@ -48,7 +50,7 @@ export function StampGrid({ name, n, filled, size = 40, tone = 'color', columns,
         const data = on ? (tone === 'mono' ? set.mono : set.filled) : tone === 'mono' ? set.mono : set.empty;
         return (
           <span key={i} className={`stamp-slot${on ? ' is-filled' : ''}${pop ? ' is-pop' : ''}`}>
-            <IlloSvg data={data} />
+            {image ? <img className={`stamp-img${on ? '' : ' is-empty'}`} src={image} alt="" draggable={false} /> : <IlloSvg data={data} />}
             {on && tone === 'mono' && (
               <svg className="stamp-notch-mono" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
                 <circle cx="31.5" cy="31.5" r="6" fill="currentColor" />

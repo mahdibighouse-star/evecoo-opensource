@@ -157,3 +157,4 @@
 .wp-strip:has(.wp-strip-plain) { aspect-ratio: 375 / 64; }
 .wp-ring-n.is-long b { font-size: 4.4cqw; }
 .wp-ring-n.is-long i { font-size: 2.5cqw; }
+.wp-mark-img { object-fit: contain; border-radius: 1.6cqw; background: #fff; }

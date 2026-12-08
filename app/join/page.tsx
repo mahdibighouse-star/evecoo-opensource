@@ -7,6 +7,7 @@ import { useT } from '@/components/I18nProvider';
 import { api, ApiClientError } from '@/lib/client';
 import { useRouteId } from '@/lib/route-id';
 import type { PublicCard } from '@/lib/types';
+import { stampLook } from '@/lib/card-look';
 import s from './join.module.css';
 
 export default function JoinPage() {
@@ -75,6 +76,8 @@ export default function JoinPage() {
           color={card.color}
           rewardLabel={t('card.rewardLabel', { reward: card.reward })}
           progressLabel={t('card.progress', { stamps: 0, total: card.stampsRequired })}
+          logo={card.logo}
+          {...stampLook(card)}
         />
         <form className={s.form} onSubmit={onSubmit}>
           <label className={s.label} htmlFor="name">{t('join.field.name')}</label>

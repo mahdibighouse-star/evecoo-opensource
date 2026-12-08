@@ -43,6 +43,10 @@ export type PassLike = Omit<PassDef, 'slug' | 'strip' | 'mark' | 'visits' | 'str
   visits?: number;
   streak?: number;
   since?: string;
+  /** Owner logo (data URL), shown instead of the mark. */
+  logo?: string | null;
+  /** Owner-uploaded stamp image (data URL). */
+  stampImage?: string | null;
 };
 // Reward copy: messages landing.passes.<slug>.reward
 
