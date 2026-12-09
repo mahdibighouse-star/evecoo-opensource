@@ -1,12 +1,27 @@
-# Biome
+# BIOME
 
-Digital stamp cards for small shops: customers keep a card on their phone, staff add stamps by QR/customer id, owners see statistics and send messages.
+**BigHouse Intelligent Operations Management Enterprise**: digital stamp cards and customer retention for local shops (cafés, bakeries, barbers…).
 
-_Product name: Biome. Code identifiers, folders, env vars (`EVECOO_*`) and config keys keep the original `evecoo` name on purpose._
-
-Frontend: Next.js static export. Backend: PHP 8.2+ with MySQL/MariaDB (SQLite for local work). Built for Hostinger Agency hosting.
+Customers keep their loyalty card on their phone (Apple Wallet / Google Wallet passes are in progress), staff stamp it with a QR scan, and owners see who comes back and send offers, win-backs and birthday greetings automatically.
 
 Live demo: https://velvety-salmon-emu-39.hostingersite.com
+
+![BIOME landing page](screenshots/biome-1440-top.png)
+
+## Features
+- Digital stamp card with live progress, tiers and a flip-side QR
+- Card branding: owner logo and chosen or uploaded stamp icon
+- Staff scanner: stamp and redeem in one tap
+- Owner dashboard: returning customers, busiest hours and days
+- Push messages and automations (welcome, win-back after 30 days, birthday)
+- Join QR with PNG download and a printable A5 counter poster
+- French by default, English toggle
+- Secure by design: hashed passwords and tokens, rate limiting, tenant isolation
+
+## Tech
+Next.js static export (TypeScript) + PHP 8.2+ API with MySQL/MariaDB (SQLite for local dev). Built for Hostinger Agency hosting.
+
+_Code identifiers, folders, env vars (`EVECOO_*`) and config keys keep the original `evecoo` name on purpose._
 
 ## Run locally
 
@@ -116,3 +131,6 @@ Found on the live Agency (h5g) site and handled in code:
 - The writable file area is `public_html/` only, so the config lives at `public_html/api/_app/config.php`. PHP files there print nothing over HTTP; `.sql`, `.htaccess` and directory listings return 403.
 - The real MySQL database **and** user name are `u<account>_<siteUid>_<name>` (e.g. `u966322207_bjE7Ylw3N_evecoo`), even though the API lists them as `<name>`. Host `localhost`.
 - Upload with the file-browser TUS endpoint (`agency-hosting_files_generate-upload-url`), one file per path under `public_html/`, then clear the website cache. Errors go to `.h5g/php_error.log`.
+
+## License
+MIT. See [LICENSE](LICENSE).
