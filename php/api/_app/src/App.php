@@ -18,6 +18,9 @@ final class App
     /** @var list<array{method:string,pattern:string,segments:list<string>,handler:callable}>|null */
     private static ?array $routes = null;
 
+    /** @var list<callable> work to run after the response is sent (App::defer) */
+    private static array $deferred = [];
+
     /** Front controller: globals -> Request -> handle() -> emit. */
     public static function run(): void
     {
@@ -37,6 +40,38 @@ final class App
             $response = self::internal(I18n::DEFAULT_LOCALE);
         }
         self::emit($response);
+        if (self::$deferred !== []) {
+            // Send the response first (php-fpm / LiteSpeed), so slow side work such as e-mail delivery neither delays
+            // the client nor makes the response time depend on it (password/forgot must not reveal whether an account exists).
+            ignore_user_abort(true);
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            } elseif (function_exists('litespeed_finish_request')) {
+                litespeed_finish_request();
+            } else {
+                @flush();
+            }
+            self::runDeferred();
+        }
+    }
+
+    /** Queues $fn to run after the response has been sent. Exceptions are logged, never shown. */
+    public static function defer(callable $fn): void
+    {
+        self::$deferred[] = $fn;
+    }
+
+    /** Runs and clears the deferred queue (App::run after emit; tests call it after handle()). */
+    public static function runDeferred(): void
+    {
+        while (self::$deferred !== []) {
+            $fn = array_shift(self::$deferred);
+            try {
+                $fn();
+            } catch (\Throwable $e) {
+                self::log($e);
+            }
+        }
     }
 
     /** Routing and error mapping; pure (no globals, no output). */
@@ -110,6 +145,17 @@ final class App
     public static function emit(Response $res): void
     {
         $res = self::finish($res);
+        if ($res->status === 204) {
+            if (!headers_sent()) {
+                header_remove('X-Powered-By');
+                http_response_code(204);
+                foreach ($res->headers as $name => $value) {
+                    if (strtolower((string) $name) === 'content-type') continue;
+                    header($name . ': ' . str_replace(["\r", "\n"], '', (string) $value));
+                }
+            }
+            return;
+        }
         $json = json_encode($res->data, self::JSON_FLAGS);
         if ($json === false) {
             $res = self::internal(I18n::DEFAULT_LOCALE);
@@ -177,7 +223,7 @@ final class App
         }
     }
 
-    private static function log(\Throwable $e): void
+    public static function log(\Throwable $e): void
     {
         error_log('evecoo: ' . get_class($e) . ': ' . $e->getMessage());
     }

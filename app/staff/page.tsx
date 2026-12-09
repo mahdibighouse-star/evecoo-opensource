@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, clearToken, useSession } from '@/lib/client';
+import { api, signOut, useSession } from '@/lib/client';
 import type { PassJson, StampResult } from '@/lib/types';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useT } from '@/components/I18nProvider';
@@ -103,9 +103,10 @@ export default function StaffPage() {
     }
   }
 
-  function logout() {
-    clearToken();
-    router.replace('/login');
+  async function logout() {
+    setBusy(true);
+    await signOut();
+    router.replace('/login/');
   }
 
   return (
@@ -122,7 +123,7 @@ export default function StaffPage() {
         </div>
         <div className={s.topRight}>
           <LocaleSwitcher />
-          <button className={s.logout} onClick={logout}>{t('common.logout')}</button>
+          <button className={s.logout} onClick={logout} disabled={busy}>{t('common.logout')}</button>
         </div>
       </header>
       <div className={s.wrap}>

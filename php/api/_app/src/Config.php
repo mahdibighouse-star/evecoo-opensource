@@ -9,7 +9,7 @@ final class Config
 {
     private static ?array $cfg = null;
 
-    /** First readable wins: env EVECOO_CONFIG, <parent of DOCUMENT_ROOT>/evecoo-config.php, api/_app/config.php. */
+    /** First readable wins: env EVECOO_CONFIG, <parent of DOCUMENT_ROOT>/evecoo-config.php, <parent of public_html>/evecoo-config.php, api/_app/config.php. */
     public static function load(): array
     {
         if (self::$cfg !== null) return self::$cfg;
@@ -18,6 +18,8 @@ final class Config
         if (is_string($env) && $env !== '') $candidates[] = $env;
         $docRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
         if (is_string($docRoot) && $docRoot !== '') $candidates[] = dirname($docRoot) . '/evecoo-config.php';
+        // Same file found from the code location (CLI cron has no DOCUMENT_ROOT): <public_html>/api/_app/src -> its parent.
+        $candidates[] = dirname(__DIR__, 4) . '/evecoo-config.php';
         $candidates[] = dirname(__DIR__) . '/config.php';
         foreach ($candidates as $file) {
             if (is_file($file) && is_readable($file)) {

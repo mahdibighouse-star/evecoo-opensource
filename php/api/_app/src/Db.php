@@ -11,7 +11,8 @@ defined('EVECOO') || exit;
  */
 final class Db
 {
-    public const SCHEMA_VERSION = 2;
+    /** Bump when schema/*.sql gains tables or indexes; every statement there is idempotent (IF NOT EXISTS). */
+    public const SCHEMA_VERSION = 3;
 
     private static ?\PDO $pdo = null;
     private static ?string $driver = null;
@@ -49,17 +50,20 @@ final class Db
     }
 
     /**
-     * MySQL: runs schema/mysql.sql when var/schema-1.ok is absent (or was written for another DSN), then writes it;
-     * if var/ is not writable it simply runs every request (idempotent).
-     * SQLite (dev/tests): runs schema/sqlite.sql when the schema is not present in that file (no marker, so a
-     * deleted or new dev database is always initialised).
+     * MySQL: runs schema/mysql.sql when var/schema-<SCHEMA_VERSION>.ok is absent (or was written for another DSN), then
+     * writes it; if var/ is not writable it simply runs every request (idempotent). A version bump therefore re-applies
+     * the (IF NOT EXISTS) schema once, which adds new tables to an existing database.
+     * SQLite (dev/tests): same idea with PRAGMA user_version in the database file itself.
      */
     public static function migrate(): void
     {
         $pdo = self::pdo();
         if (self::$driver === 'sqlite') {
-            $have = $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'card_assets'")->fetchColumn();
-            if ((int) $have === 0) self::applySchema();
+            $have = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
+            if ($have < self::SCHEMA_VERSION) {
+                self::applySchema();
+                $pdo->exec('PRAGMA user_version = ' . self::SCHEMA_VERSION);
+            }
             return;
         }
         $marker = dirname(__DIR__) . '/var/schema-' . self::SCHEMA_VERSION . '.ok';

@@ -18,7 +18,7 @@ final class DbTest extends TestCase
         Db::applySchema();
         Db::migrate();
         self::assertSame($b['businessId'], Db::one('SELECT id FROM businesses WHERE id = ?', [$b['businessId']])['id']);
-        foreach (['businesses', 'users', 'sessions', 'customers', 'stamp_events', 'messages', 'message_recipients', 'automation_log', 'rate_limits'] as $t) {
+        foreach (['businesses', 'users', 'sessions', 'customers', 'stamp_events', 'messages', 'message_recipients', 'automation_log', 'rate_limits', 'password_resets'] as $t) {
             self::assertIsArray(Db::all("SELECT * FROM $t LIMIT 1"), $t);
         }
     }
@@ -28,6 +28,25 @@ final class DbTest extends TestCase
         Db::reset();
         self::assertSame(0, (int) Db::one('SELECT COUNT(*) AS n FROM rate_limits')['n']);
         self::assertContains(Db::driver(), ['sqlite', 'mysql']);
+    }
+
+    /** A version-1 database (no password_resets) is upgraded in place on the next connection; data is kept. */
+    public function testVersion1DatabaseIsUpgraded(): void
+    {
+        $b = $this->seedBusiness();
+        if (Db::driver() === 'sqlite') {
+            Db::run('DROP TABLE password_resets');
+            Db::pdo()->exec('PRAGMA user_version = 1');
+        } else {
+            Db::run('DROP TABLE password_resets');
+            @unlink(dirname(__DIR__, 2) . '/api/_app/var/schema-' . Db::SCHEMA_VERSION . '.ok');
+        }
+        Db::reset();
+        self::assertSame(0, (int) Db::one('SELECT COUNT(*) AS n FROM password_resets')['n']);
+        self::assertSame($b['businessId'], Db::one('SELECT id FROM businesses WHERE id = ?', [$b['businessId']])['id']);
+        if (Db::driver() === 'sqlite') {
+            self::assertSame(Db::SCHEMA_VERSION, (int) Db::pdo()->query('PRAGMA user_version')->fetchColumn());
+        }
     }
 
     public function testIntegersAreNative(): void

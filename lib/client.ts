@@ -67,6 +67,17 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   return data as T;
 }
 
+// Ends the session server-side (best effort) and always forgets the token locally.
+export async function signOut(all = false): Promise<void> {
+  try {
+    await api<unknown>(all ? '/api/auth/logout-all' : '/api/auth/logout', { method: 'POST' });
+  } catch {
+    /* the token is dropped regardless; an unreachable server must not trap the user in a session */
+  } finally {
+    clearToken();
+  }
+}
+
 export function useSession(require: 'owner' | 'any' = 'any'): { user: SessionUser | null; loading: boolean } {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -89,7 +100,7 @@ export function useSession(require: 'owner' | 'any' = 'any'): { user: SessionUse
         if (cancelled) return;
         if (e instanceof ApiClientError && e.status === 401) {
           clearToken();
-          router.replace('/login');
+          router.replace('/login/');
           return;
         }
         setLoading(false);

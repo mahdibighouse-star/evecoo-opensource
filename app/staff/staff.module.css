@@ -1,10 +1,10 @@
 .page { min-height: 100vh; background: var(--bg, #F8F8FC); color: var(--on-surface, #071130); padding-bottom: 32px; }
-.top { background: var(--primary, #0B1F44); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; position: sticky; top: 0; z-index: 5; }
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.top { background: var(--primary, #0B1F44); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px; position: sticky; top: 0; z-index: 5; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mark { width: 34px; height: 34px; border-radius: 10px; background: var(--brand, #6D3BF5); display: grid; place-items: center; flex: none; }
 .title { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
 .biz { font-size: 13px; color: rgba(255,255,255,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.logout { min-height: 44px; padding: 0 18px; border-radius: 9999px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font: inherit; font-size: 14px; cursor: pointer; flex: none; }
+.logout { min-height: 44px; padding: 0 14px; border-radius: 9999px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font: inherit; font-size: 14px; cursor: pointer; flex: none; white-space: nowrap; }
 .wrap { max-width: 520px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
 .panel { background: var(--surface, #fff); border: 1px solid var(--border, #D7DDE7); border-radius: 24px; padding: 20px; box-shadow: 0 14px 40px -22px rgba(11,31,68,.3); }
 .label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
@@ -32,4 +32,4 @@
 .stamp:disabled, .redeem:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
 @media (min-width: 520px) { .actions { grid-template-columns: 1fr 1fr; } }
 
-.topRight { display: flex; align-items: center; gap: 10px; }
+.topRight { display: flex; align-items: center; gap: 8px; flex: none; }

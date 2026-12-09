@@ -95,3 +95,18 @@ CREATE TABLE IF NOT EXISTS card_assets (
   stamp_image TEXT NULL,
   updated_at TEXT NOT NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
+
+-- Schema version 3: password reset tokens (only sha256 of the token is stored; single use; 60 min).
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash TEXT NOT NULL PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users (id),
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  used_at TEXT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets (user_id);
+
+CREATE INDEX IF NOT EXISTS idx_password_resets_expires ON password_resets (expires_at);

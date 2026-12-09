@@ -68,6 +68,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
             maxLength={200} value={password} onChange={(e) => setPassword(e.target.value)}
             autoComplete={signup ? 'new-password' : 'current-password'} />
           {signup && <span className="muted">{t('auth.field.passwordHint')}</span>}
+          {!signup && <Link className="forgot-link" href="/forgot/">{t('auth.login.forgot')}</Link>}
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={busy}>

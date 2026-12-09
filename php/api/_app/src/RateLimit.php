@@ -14,6 +14,11 @@ final class RateLimit
         'signup_ip' => [10, 3600],
         'customer_ip' => [60, 3600],
         'customer_business' => [500, 86400],
+        'forgot_ip' => [10, 3600],
+        'forgot_email' => [3, 3600],
+        'reset_ip' => [20, 900],
+        'password_change' => [10, 900],
+        'cron_ip' => [30, 3600],
     ];
 
     /** Counts one hit; throws 429 (with Retry-After) when the count exceeds the limit. Limit N allows N hits. */

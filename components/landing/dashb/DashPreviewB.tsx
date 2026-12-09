@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '@/components/I18nProvider';
 import { formatNumber } from '@/lib/i18n';
 import { LogoMark } from '../Logo';
@@ -34,7 +34,8 @@ const TEAM = [
   { m: 4, r: 4, p: [1, 0, 0, 0] },
 ];
 
-export function DashPreviewB() {
+/** `head` replaces the section heading and `overlay` is laid over the preview (both optional; the landing page uses neither). */
+export function DashPreviewB({ head, overlay }: { head?: ReactNode; overlay?: ReactNode } = {}) {
   const { t, locale } = useT();
   const { ref, tick, active } = useTicker(2000);
   const [tab, setTab] = useState<Tab>('stats');
@@ -80,7 +81,7 @@ export function DashPreviewB() {
 
   return (
     <section className="sec" id="dashboard">
-      <SectionHead eyebrow={t('landing.dash.eyebrow')} t1={t('landing.dash.title1')} t2={t('landing.dash.title2')} br sub={t('landing.dash.sub')} />
+      {head ?? <SectionHead eyebrow={t('landing.dash.eyebrow')} t1={t('landing.dash.title1')} t2={t('landing.dash.title2')} br sub={t('landing.dash.sub')} />}
       <div className="dprev dbb" ref={ref}>
         <div className="dp-top">
           <span className="dp-id"><LogoMark size={28} /><span><b>{t('landing.dash.shop')}</b><small>{t('landing.dash.overview')}</small></span></span>
@@ -153,6 +154,7 @@ export function DashPreviewB() {
             <Team />
           </div>
         )}
+        {overlay}
       </div>
     </section>
   );
