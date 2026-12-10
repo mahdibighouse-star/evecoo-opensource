@@ -61,15 +61,27 @@ return [
     App::route('POST', '/api/stamps', function (Request $r, array $params): Response {
         $u = Auth::requireUser($r);
         $b = Http::readJson($r);
-        return Http::json(Loyalty::addStamp($u['businessId'], Validate::str($b, 'customerId', 1, 200)));
+        $id = Validate::str($b, 'customerId', 1, 200);
+        $res = Loyalty::addStamp($u['businessId'], $id);
+        if (GoogleWallet::enabled()) App::defer(static fn () => GoogleWallet::sync($id));
+        return Http::json($res);
     }),
     App::route('POST', '/api/redeem', function (Request $r, array $params): Response {
         $u = Auth::requireUser($r);
         $b = Http::readJson($r);
-        return Http::json(Loyalty::redeem($u['businessId'], Validate::str($b, 'customerId', 1, 200)));
+        $id = Validate::str($b, 'customerId', 1, 200);
+        $res = Loyalty::redeem($u['businessId'], $id);
+        if (GoogleWallet::enabled()) App::defer(static fn () => GoogleWallet::sync($id));
+        return Http::json($res);
     }),
     App::route('GET', '/api/pass/{customerId}/apple', fn (Request $r, array $params): Response
         => Http::json(Pass::build((string) $params['customerId'], 'apple'))),
     App::route('GET', '/api/pass/{customerId}/google', fn (Request $r, array $params): Response
         => Http::json(Pass::build((string) $params['customerId'], 'google'))),
+    // ponytail: card design edits (name/colour) don't reach cards already saved; PATCH loyaltyClass on PUT /api/card if needed.
+    App::route('GET', '/api/pass/{customerId}/google/save', function (Request $r, array $params): Response {
+        if (!GoogleWallet::enabled()) throw new ApiError(503, 'wallet_unavailable', 'errors.internal');
+        $url = GoogleWallet::saveUrl((string) $params['customerId']);
+        return new Response(302, ['url' => $url], ['Location' => $url]);
+    }),
 ];

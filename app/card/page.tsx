@@ -113,7 +113,7 @@ export default function CardPage() {
         <div className={s.wallet}>
           <p className={s.wtitle}>{t('cardPage.wallet.title')}</p>
           <a className={`${s.wbtn} ${s.apple}`} href={`/api/pass/${encodeURIComponent(id)}/apple`}>{apple}{t('cardPage.wallet.apple')}</a>
-          <a className={`${s.wbtn} ${s.google}`} href={`/api/pass/${encodeURIComponent(id)}/google`}>{google}{t('cardPage.wallet.google')}</a>
+          <a className={`${s.wbtn} ${s.google}`} href={`/api/index.php/pass/${encodeURIComponent(id)}/google/save`}>{google}{t('cardPage.wallet.google')}</a>
         </div>
 
         <section className={s.msgs}>
