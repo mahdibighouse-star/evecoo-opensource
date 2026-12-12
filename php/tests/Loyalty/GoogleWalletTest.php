@@ -44,6 +44,15 @@ final class GoogleWalletTest extends TestCase
         $this->assertSame(503, $this->req('GET', '/api/pass/' . $c . '/google/save')->status);
     }
 
+    public function testKeyJsonInConfigWorksWithoutAFile(): void
+    {
+        $this->setConfig('google_wallet', ['issuer_id' => '3388000000012345678', 'key_file' => '',
+            'key_json' => (string) file_get_contents(self::$keyFile)]);
+        $b = $this->seedBusiness();
+        $c = $this->seedCustomer($b['businessId']);
+        $this->assertSame(302, $this->req('GET', '/api/pass/' . $c . '/google/save')->status);
+    }
+
     public function testSaveRedirectsToSignedJwt(): void
     {
         $b = $this->seedBusiness(['name' => 'Cafe X']);
