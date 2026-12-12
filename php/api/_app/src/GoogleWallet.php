@@ -24,7 +24,8 @@ final class GoogleWallet
 
     public static function enabled(): bool
     {
-        return (string) Config::get('google_wallet.issuer_id', '') !== '' && (string) Config::get('google_wallet.key_file', '') !== '';
+        return (string) Config::get('google_wallet.issuer_id', '') !== ''
+            && ((string) Config::get('google_wallet.key_json', '') !== '' || (string) Config::get('google_wallet.key_file', '') !== '');
     }
 
     /** Replaces the HTTPS transport (tests); null restores curl. */
@@ -138,8 +139,12 @@ final class GoogleWallet
     /** @return array{client_email:string, private_key:string} */
     private static function key(): array
     {
-        $file = (string) Config::get('google_wallet.key_file', '');
-        $raw = is_file($file) ? file_get_contents($file) : false;
+        // key_json (the JSON key pasted into config.php) is for hosts with no writable folder outside public_html.
+        $raw = (string) Config::get('google_wallet.key_json', '');
+        if ($raw === '') {
+            $file = (string) Config::get('google_wallet.key_file', '');
+            $raw = is_file($file) ? file_get_contents($file) : false;
+        }
         $k = $raw === false ? null : json_decode($raw, true);
         if (!is_array($k) || !is_string($k['client_email'] ?? null) || !is_string($k['private_key'] ?? null)) {
             throw new \RuntimeException('google wallet: key_file missing or invalid');

@@ -37,10 +37,12 @@ return [
     ],
     // Google Wallet "Add to Google Wallet" + live stamp updates. Leave empty to disable (the button answers 503).
     // issuer_id: Google Pay & Wallet Console -> Google Wallet API. key_file: service-account JSON key, kept OUTSIDE
-    // public_html. Needs app.url (the save link and logo use it).
+    // public_html. No folder outside public_html (Hostinger Agency)? Paste the JSON key's text into key_json instead:
+    // this file runs as PHP, so it is never served. Needs app.url (the save link and logo use it).
     'google_wallet' => [
         'issuer_id' => '',
         'key_file' => '',
+        'key_json' => '',
     ],
     // [limit, windowSeconds]; these are the production defaults when a key is absent.
     'rate_limit' => [
