@@ -110,3 +110,29 @@ CREATE TABLE IF NOT EXISTS password_resets (
 CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets (user_id);
 
 CREATE INDEX IF NOT EXISTS idx_password_resets_expires ON password_resets (expires_at);
+
+-- Schema version 4: connect API. Other apps (e.g. an ordering app) add customers and stamps with a business key.
+CREATE TABLE IF NOT EXISTS api_keys (
+  id TEXT NOT NULL PRIMARY KEY,
+  business_id TEXT NOT NULL REFERENCES businesses (id),
+  key_hash TEXT NOT NULL UNIQUE,
+  label TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  revoked_at TEXT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_api_keys_business ON api_keys (business_id);
+
+CREATE TABLE IF NOT EXISTS connect_customers (
+  business_id TEXT NOT NULL REFERENCES businesses (id),
+  external_id TEXT NOT NULL,
+  customer_id TEXT NOT NULL REFERENCES customers (id),
+  PRIMARY KEY (business_id, external_id)
+);
+
+CREATE TABLE IF NOT EXISTS connect_orders (
+  business_id TEXT NOT NULL REFERENCES businesses (id),
+  order_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (business_id, order_id)
+)

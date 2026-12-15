@@ -1032,5 +1032,15 @@
   "dashboard.poster.sub": "Scan the code with your phone’s camera. No app to install.",
   "dashboard.poster.powered": "Powered by Biome",
   "dashboard.poster.fileName": "qr-poster",
-  "errors.wrongPassword": "The current password is incorrect."
+  "errors.wrongPassword": "The current password is incorrect.",
+  "dashboard.nav.connect": "Connect apps",
+  "dashboard.connect.title": "Connect apps",
+  "dashboard.connect.intro": "Give another app (for example your ordering app) a key so it can add customers and stamps to this card.",
+  "dashboard.connect.label": "App name",
+  "dashboard.connect.create": "Create key",
+  "dashboard.connect.copyNow": "Copy this key now and paste it into the other app. It will not be shown again.",
+  "dashboard.connect.listTitle": "Keys",
+  "dashboard.connect.empty": "No keys yet.",
+  "dashboard.connect.revoke": "Revoke",
+  "dashboard.connect.revoked": "Revoked"
 }
