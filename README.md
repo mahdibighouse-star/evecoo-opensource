@@ -125,7 +125,7 @@ The client IP is `REMOTE_ADDR`; set `ip_header` (for example `HTTP_CF_CONNECTING
 1. Build the bundle: `npm ci && npm run bundle` (produces `dist/evecoo-hostinger.zip`; its root is the content of `public_html`).
 2. In hPanel create a MySQL database and user (the app connects to `localhost`) and select PHP 8.2 or newer for the site.
 3. Upload and extract the zip into the site's `public_html` (File Manager or `hostinger up dist/public_html --domain <domain>`).
-4. Create `evecoo-config.php` in the directory above `public_html` from `config.sample.php` with the database name, user and a generated password. The schema is created automatically on the first request (marker `api/_app/var/schema-3.ok`; make `api/_app/var` writable). Upgrading from an earlier bundle needs nothing: a new marker version re-applies the idempotent schema once and adds the new tables (`card_assets`, `password_resets`).
+4. Create `evecoo-config.php` in the directory above `public_html` from `config.sample.php` with the database name, user and a generated password. The schema is created automatically on the first request (marker `api/_app/var/schema-4.ok`; make `api/_app/var` writable). Upgrading from an earlier bundle needs nothing: a new marker version re-applies the idempotent schema once and adds the new tables (`card_assets`, `password_resets`, `api_keys`, `connect_customers`, `connect_orders`).
 5. Check `https://<domain>/api/health`, then run `python3 scripts/accept.py https://<domain>` against the live site (it creates test businesses).
 
 Requirements: Apache or LiteSpeed with `mod_rewrite` and `.htaccess` enabled, PHP extensions `pdo_mysql` and `mbstring`.

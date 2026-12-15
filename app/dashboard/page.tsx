@@ -9,14 +9,15 @@ import Stats from '@/components/dashboard/Stats';
 import CardEditor from '@/components/dashboard/CardEditor';
 import Messages from '@/components/dashboard/Messages';
 import StaffManager from '@/components/dashboard/StaffManager';
+import ConnectKeys from '@/components/dashboard/ConnectKeys';
 import JoinLink from '@/components/dashboard/JoinLink';
 import PosterPanel from '@/components/dashboard/PosterPanel';
 import Settings from '@/components/dashboard/Settings';
 import Icon from '@/components/dashboard/icons';
 import s from '@/components/dashboard/dashboard.module.css';
 
-const NAV = ['overview', 'card', 'messages', 'team', 'join', 'poster', 'settings'] as const;
-const ICON: Record<(typeof NAV)[number], string> = { overview: 'overview', card: 'card', messages: 'messages', team: 'team', join: 'link', poster: 'qr', settings: 'settings' };
+const NAV = ['overview', 'card', 'messages', 'team', 'join', 'poster', 'connect', 'settings'] as const;
+const ICON: Record<(typeof NAV)[number], string> = { overview: 'overview', card: 'card', messages: 'messages', team: 'team', join: 'link', poster: 'qr', connect: 'link', settings: 'settings' };
 
 export default function DashboardPage() {
   const { t } = useT();
@@ -73,6 +74,7 @@ export default function DashboardPage() {
               <StaffManager />
               <JoinLink businessId={user.businessId} />
               <PosterPanel businessId={user.businessId} businessName={user.businessName} />
+              <ConnectKeys />
               <Settings />
             </>
           )}

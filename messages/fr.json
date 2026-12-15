@@ -1032,5 +1032,15 @@
   "dashboard.poster.sub": "Scannez le code avec l’appareil photo de votre téléphone. Aucune application à installer.",
   "dashboard.poster.powered": "Propulsé par Biome",
   "dashboard.poster.fileName": "affiche-qr",
-  "errors.wrongPassword": "Le mot de passe actuel est incorrect."
+  "errors.wrongPassword": "Le mot de passe actuel est incorrect.",
+  "dashboard.nav.connect": "Connecter des apps",
+  "dashboard.connect.title": "Connecter des apps",
+  "dashboard.connect.intro": "Donnez une clé à une autre app (par exemple votre app de commande) pour qu’elle ajoute des clients et des tampons à cette carte.",
+  "dashboard.connect.label": "Nom de l’app",
+  "dashboard.connect.create": "Créer une clé",
+  "dashboard.connect.copyNow": "Copiez cette clé maintenant et collez-la dans l’autre app. Elle ne sera plus affichée.",
+  "dashboard.connect.listTitle": "Clés",
+  "dashboard.connect.empty": "Aucune clé pour l’instant.",
+  "dashboard.connect.revoke": "Révoquer",
+  "dashboard.connect.revoked": "Révoquée"
 }
