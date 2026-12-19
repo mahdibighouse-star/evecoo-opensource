@@ -47,7 +47,7 @@ export function FaqB() {
         {shown.length === 0 ? (
           <div className="fqb-none">
             <span className="av"><LogoMark size={32} /></span>
-            <div className="a"><b>{t('landing.faqb.none')}</b><p>{t('landing.faqb.noneHelp')}</p><a className="btn btn-lg" href="#support">{t('landing.faqb.contact')}</a></div>
+            <div className="a"><b>{t('landing.faqb.none')}</b><p>{t('landing.faqb.noneHelp')}</p><a className="btn btn-lg" href="/contact">{t('landing.faqb.contact')}</a></div>
           </div>
         ) : (
           <ol className="fqb-chat">
@@ -59,7 +59,7 @@ export function FaqB() {
             ))}
           </ol>
         )}
-        <p className="faq-more">{t('landing.faq.more')} <a href="#support">{t('landing.faq.write')}</a></p>
+        <p className="faq-more">{t('landing.faq.more')} <a href="/contact">{t('landing.faq.write')}</a></p>
       </div>
     </section>
   );
