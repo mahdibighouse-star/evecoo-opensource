@@ -54,7 +54,7 @@ export function Faq() {
           </div>
         ))}
       </div>
-      <p className="faq-more">{t('landing.faq.more')} <a href="#support">{t('landing.faq.write')}</a></p>
+      <p className="faq-more">{t('landing.faq.more')} <a href="/contact">{t('landing.faq.write')}</a></p>
     </section>
   );
 }

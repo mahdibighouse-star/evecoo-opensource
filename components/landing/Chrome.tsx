@@ -14,7 +14,7 @@ const LINKS = [
   ['service', '#service'],
   ['pricing', '#pricing'],
   ['faq', '#faq'],
-  ['support', '#support'],
+  ['support', 'support'],
 ] as const;
 
 type NavLink = readonly [key: string, href: string];
@@ -67,7 +67,7 @@ export function SiteFooter({ tagline }: { tagline?: string }) {
   const cols: [string, [string, string][]][] = [
     ['product', [['how', '/#how'], ['pricing', '/#pricing'], ['faq', '/#faq']]],
     ['resources', [['benefits', '/#benefits'], ['features', '/#features'], ['compare', '/#service'], ['industries', '/#benefits'], ['blog', '/']]],
-    ['legal', [['privacy', '/'], ['imprint', '/'], ['terms', '/'], ['support', '/#support']]],
+    ['legal', [['privacy', 'https://bighousepromo.com/polituque'], ['terms', 'https://bighousepromo.com/conditions'], ['imprint', '/contact'], ['support', '/support'], ['contact', '/contact'], ['security', '/security']]],
   ];
   return (
     <footer className="site-footer" id="support">
@@ -92,9 +92,9 @@ export function SiteFooter({ tagline }: { tagline?: string }) {
         <div className="footer-bottom">
           <span>{t('footer.copy')}</span>
           <span className="footer-contact">
-            <a href="mailto:hello@biome.app">{t('footer.mail')}</a>
+            <a href="mailto:contact@bighousepromo.com">{t('footer.mail')}</a>
+            <a href="https://bighousepromo.com" target="_blank" rel="noopener">{t('footer.mainSite')}</a>
             <Link href="/login">{t('footer.login')}</Link>
-            <a href="#support">{t('footer.whatsapp')}</a>
           </span>
         </div>
       </div>
