@@ -24,7 +24,7 @@ export function Logos() {
   const set = (hidden: boolean) => (
     <ul className="logo-set" aria-hidden={hidden || undefined}>
       {wm.WORDMARKS.map(([data, key]) => (
-        <li key={key}><IlloSvg data={data} className="wm" title={hidden ? undefined : t(`landing.logos.${key}`)} /></li>
+        <li key={key}><IlloSvg data={data} className="wm" /><span className="wm-type">{t(`landing.logos.${key}`)}</span></li>
       ))}
     </ul>
   );
@@ -34,6 +34,7 @@ export function Logos() {
       <div className="logo-marquee">
         <div className="logo-track">{set(false)}{set(true)}</div>
       </div>
+      <small className="logo-note">{t('landing.logos.note')}</small>
     </section>
   );
 }

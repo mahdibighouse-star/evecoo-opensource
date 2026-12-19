@@ -44,13 +44,15 @@
 /* pricing: tileable stamp pattern at 4% on navy */
 .pnavy { background: url('/illustrations/backgrounds/pricing-pattern.svg') 0 0 / 160px 160px repeat, linear-gradient(170deg, #12306A, #0B1F44 45%, #071735); }
 
-/* logo strip: infinite marquee of fictional wordmarks */
+/* logo strip: infinite marquee of example wordmarks, each labelled with its business type */
 .logos { padding: 40px 0 8px; overflow: hidden; }
 .logo-marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .logo-track { display: flex; width: max-content; animation: logo-scroll 42s linear infinite; }
 .logo-marquee:hover .logo-track, .logo-marquee:focus-within .logo-track { animation-play-state: paused; }
 .logo-set { display: flex; align-items: center; gap: 56px; padding: 6px 28px; margin: 0; list-style: none; flex: none; }
-.logo-set li { display: flex; flex: none; }
+.logo-set li { display: flex; flex: none; flex-direction: column; align-items: center; gap: 8px; }
+.logo-set .wm-type { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #5A6280; white-space: nowrap; }
+.logos .logo-note { display: block; margin-top: 14px; font-size: .7rem; color: #6B7391; }
 .logo-set .wm { height: 30px; width: auto; display: block; color: #6B7391; transition: color .2s; }
 .logo-set li:hover .wm { color: var(--navy); }
 @keyframes logo-scroll { to { transform: translateX(-50%); } }
