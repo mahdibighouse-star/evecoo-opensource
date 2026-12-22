@@ -26,6 +26,7 @@ export function InfoPage({ page, sections, extra }: { page: 'support' | 'contact
         <aside className="info-operator">
           <h2>{t('info.operatorTitle')}</h2>
           <p>{t('info.operator')}</p>
+          <p>{t('info.tradeName')}</p>
           <p>{t('info.address')}</p>
           <p><a href="mailto:contact@bighousepromo.com">{t('footer.mail')}</a></p>
           <ul>
