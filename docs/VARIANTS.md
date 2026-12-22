@@ -3,7 +3,7 @@
 Every landing section can have several versions. Reviewers switch between them with the floating **Compare**
 panel or the URL, with no reload.
 
-**Not public.** Production visitors always get the registry defaults: the panel, the URL parameters and `/compare/`
+**Not public.** Production visitors always get the registry defaults: the panel, the URL parameters, `/compare/` and `/version2/`
 only work in `next dev` or in a build made with `NEXT_PUBLIC_COMPARE=1 npm run bundle`.
 
 ## URL
