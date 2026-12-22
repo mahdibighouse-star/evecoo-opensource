@@ -124,7 +124,7 @@ export function ProblemB() {
   const [p0, setP0] = useState(40);
   const [p1, setP1] = useState(65);
   const eur = (n: number, o: Intl.NumberFormatOptions = {}) => {
-    try { return new Intl.NumberFormat(intlLocale(locale), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, ...o }).format(n); } catch { return `€${Math.round(n)}`; }
+    try { return new Intl.NumberFormat(intlLocale(locale), { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0, ...o }).format(n); } catch { return `€${Math.round(n)}`; }
   };
   const fmt = (n: number) => eur(n);
   const compact = (n: number) => (n === 0 ? eur(0) : eur(n, { notation: 'compact', maximumFractionDigits: 1 }));

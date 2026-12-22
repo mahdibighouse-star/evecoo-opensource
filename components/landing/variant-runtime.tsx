@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
-import { SECTIONS } from './variants';
+import { COMPARE, SECTIONS } from './variants';
 import './variants.css';
 
 /* ---- state: one shared store, defaults on the server and for the first client render ---- */
@@ -30,7 +30,7 @@ function fromUrl(): State {
   return next;
 }
 function sync() {
-  if (synced) return;
+  if (synced || !COMPARE) return;
   synced = true;
   state = fromUrl();
   emit();
@@ -92,7 +92,7 @@ export function ComparePanel() {
   const snap = useSyncExternalStore(subscribe, () => state, () => SERVER);
   useEffect(sync, []);
   const multi = Object.entries(SECTIONS).filter(([, d]) => Object.keys(d.variants).length > 1);
-  if (!multi.length) return null;
+  if (!COMPARE || !multi.length) return null;
   const letters = [...new Set(multi.flatMap(([, d]) => Object.keys(d.variants)))];
   return (
     <details className="cmp" data-testid="compare-panel">

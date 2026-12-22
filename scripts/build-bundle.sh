@@ -20,6 +20,8 @@ mkdir -p "$PUB"
 
 cp -R out/. "$PUB/"
 cp deploy/htaccess.root "$PUB/.htaccess"
+# Internal review page: never ship it (docs/VARIANTS.md).
+[ "${NEXT_PUBLIC_COMPARE:-}" = 1 ] || rm -rf "$PUB/compare"
 
 # Hostinger Agency ignores .htaccess and its CDN sends `max-age=31536000` on HTML, so browsers would keep a page for a
 # year. Serve every exported page through a tiny index.php (the server prefers it over index.html) that marks the HTML
