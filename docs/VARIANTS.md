@@ -1,7 +1,10 @@
 # Section variants (A/B compare)
 
-Every landing section can have several versions. Visitors (and reviewers) switch between them with
-the floating **Compare** panel or the URL, with no reload.
+Every landing section can have several versions. Reviewers switch between them with the floating **Compare**
+panel or the URL, with no reload.
+
+**Not public.** Production visitors always get the registry defaults: the panel, the URL parameters and `/compare/`
+only work in `next dev` or in a build made with `NEXT_PUBLIC_COMPARE=1 npm run bundle`.
 
 ## URL
 
@@ -12,8 +15,8 @@ the floating **Compare** panel or the URL, with no reload.
 | `/?all=b` | every section that has a `b` variant shows it |
 | `/?all=b&how=a` | a specific parameter beats `all` |
 
-Without a parameter each section shows its registry default: `a` everywhere, except `hero`, where `b` is the
-default. Unknown ids are ignored. The pre-paint script in `app/layout.tsx` sets `data-<section>` on `<html>`
+Without a parameter each section shows its registry default: `b` everywhere, except `hero` and `features`, where
+`a` is the default. Unknown ids are ignored. The pre-paint script in `app/layout.tsx` sets `data-<section>` on `<html>`
 before first paint, so the default never flashes.
 
 ## Compare page and embed mode

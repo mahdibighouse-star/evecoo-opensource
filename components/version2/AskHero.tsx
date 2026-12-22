@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
 import { intlLocale } from '@/lib/i18n';
@@ -19,7 +19,8 @@ const READ_MS = 650;
 const CHIPS: BizType[] = ['cafe', 'bakery', 'barber', 'kebab'];
 const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function AskHero() {
+/** `children` (optional) go between the intro and the form; the result panel then only appears once something is submitted. */
+export function AskHero({ children }: { children?: ReactNode }) {
   const { t, locale } = useT();
   const inputId = useId();
   const [text, setText] = useState('');
@@ -72,9 +73,12 @@ export function AskHero() {
     setSent((s) => ({ text: v, n: (s?.n ?? 0) + 1 }));
     setTyped(0);
     if (prefersReduced()) setStage('done'); else setStage('reading');
-    const el = panel.current;
-    if (el && el.getBoundingClientRect().top > window.innerHeight * 0.62) el.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' });
   };
+  // after the render, because the panel may only have been mounted by this submit
+  useEffect(() => {
+    const el = panel.current;
+    if (sent && el && el.getBoundingClientRect().top > window.innerHeight * 0.62) el.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' });
+  }, [sent]);
   const onSubmit = (e: FormEvent) => { e.preventDefault(); run(text); };
 
   const done = stage === 'done';
@@ -103,7 +107,9 @@ export function AskHero() {
         <span className="v2-pill"><i aria-hidden="true" />{t('v2.hero.pill')}</span>
         <h1>{t('v2.hero.title1')} <span className="v2-h1b">{t('v2.hero.title2')}</span></h1>
         <p className="v2-sub">{t('v2.hero.sub')}</p>
-
+      </div>
+      {children}
+      <div className="v2-hero-in">
         <form className="v2-ask" action="/signup/" method="get" onSubmit={onSubmit}>
           <label className="v2-ask-lbl" htmlFor={inputId}>{t('v2.ask.label')}</label>
           <div className="v2-ask-box">
@@ -132,7 +138,7 @@ export function AskHero() {
         </form>
       </div>
 
-      <div className="v2-res" ref={panel} data-stage={stage} role="region" aria-label={t('v2.res.region')}>
+      {(!children || sent) && <div className="v2-res" ref={panel} data-stage={stage} role="region" aria-label={t('v2.res.region')}>
         <p className="v2-sr" aria-live="polite">{live}</p>
         <header className="v2-res-top">
           <span className={`v2-badge-res${sent ? ' yours' : ''}`}>{sent ? t('v2.res.yours') : t('v2.res.example')}</span>
@@ -186,7 +192,7 @@ export function AskHero() {
           <Link href="/signup/" className="btn btn-xl btn-glow">{t('v2.res.cta')} <Icon name="arrow_forward" size={22} /></Link>
           <small>{t('v2.res.ctaNote')}</small>
         </footer>
-      </div>
+      </div>}
     </section>
   );
 }

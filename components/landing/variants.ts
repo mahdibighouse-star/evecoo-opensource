@@ -23,6 +23,12 @@ import { BentoB } from './bentob/BentoB';
 import { ProblemB } from './problemb/ProblemB';
 import { ServiceB } from './serviceb/ServiceB';
 
+/**
+ * Visitors always get the defaults below. The Compare panel, `/compare/` and the `?<section>=` parameters only work in
+ * `next dev`, or in a build made with NEXT_PUBLIC_COMPARE=1.
+ */
+export const COMPARE = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_COMPARE === '1';
+
 export type SectionDef = {
   /** Shown in the Compare panel. */
   label: string;
@@ -34,14 +40,14 @@ export type SectionDef = {
 
 /** Order = order in the Compare panel (and the page order). Keys are the URL parameters. */
 export const SECTIONS: Record<string, SectionDef> = {
-  hero: { label: 'Hero', default: 'b', variants: { a: Hero, b: HeroBowl, c: HeroStamp } },
-  logos: { label: 'Logos', default: 'a', variants: { a: Logos, b: LogosPicker } },
+  hero: { label: 'Hero', default: 'a', variants: { a: Hero, b: HeroBowl, c: HeroStamp } },
+  logos: { label: 'Logos', default: 'b', variants: { a: Logos, b: LogosPicker } },
   features: { label: 'Features', default: 'a', variants: { a: Features, b: FeaturesB } },
-  how: { label: 'How it works', default: 'a', variants: { a: HowItWorks, b: HowItWorksB } },
-  bento: { label: 'Benefits', default: 'a', variants: { a: Bento, b: BentoB } },
-  problem: { label: 'Problem', default: 'a', variants: { a: Problem, b: ProblemB } },
-  service: { label: 'Service', default: 'a', variants: { a: Service, b: ServiceB } },
-  dash: { label: 'Dashboard', default: 'a', variants: { a: DashPreview, b: DashPreviewB } },
-  pricing: { label: 'Pricing', default: 'a', variants: { a: Pricing, b: PricingB } },
-  faq: { label: 'FAQ', default: 'a', variants: { a: Faq, b: FaqB } },
+  how: { label: 'How it works', default: 'b', variants: { a: HowItWorks, b: HowItWorksB } },
+  bento: { label: 'Benefits', default: 'b', variants: { a: Bento, b: BentoB } },
+  problem: { label: 'Problem', default: 'b', variants: { a: Problem, b: ProblemB } },
+  service: { label: 'Service', default: 'b', variants: { a: Service, b: ServiceB } },
+  dash: { label: 'Dashboard', default: 'b', variants: { a: DashPreview, b: DashPreviewB } },
+  pricing: { label: 'Pricing', default: 'b', variants: { a: Pricing, b: PricingB } },
+  faq: { label: 'FAQ', default: 'b', variants: { a: Faq, b: FaqB } },
 };

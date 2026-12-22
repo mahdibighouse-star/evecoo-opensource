@@ -1,4 +1,4 @@
-/* /version2/: AI-flavoured landing. Everything is scoped under .v2 / .v2-*; the default landing page is untouched. */
+/* /version2/ and the landing hero (components/landing/Hero.tsx). Everything is scoped under .v2 / .v2-*. */
 .v2 { --v2-line: #E6E3F3; --v2-soft: #F8F7FD; --v2-ink: #071130; --v2-muted: #3A4160; --v2-violet: #6D3BF5; --v2-violet-deep: #4C1D95; }
 .v2 main > section.v2-hero, .v2 main > section.v2-proof { content-visibility: visible !important; }
 .v2-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
@@ -280,3 +280,9 @@
 @media (prefers-reduced-motion: reduce) {
   .v2 *, .v2 *::before, .v2 *::after { animation: none !important; transition: none !important; }
 }
+
+/* landing hero: the guest-flow animation sits between the text and the form, edge to edge */
+.hero-ask .hf { height: 400px; margin: 0 -24px 28px; max-width: none; }
+.hero-ask .hf::after { display: none; }
+@media (max-width: 760px) { .hero-ask .hf { height: 300px; } .hero-ask .hf-label { bottom: 2px; } }
+@media (max-width: 720px) { .hero-ask .hf { margin: 0 -16px 20px; } }
