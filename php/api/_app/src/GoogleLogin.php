@@ -16,7 +16,7 @@ final class GoogleLogin
     /** key id => PEM certificate */
     public const CERTS_URL = 'https://www.googleapis.com/oauth2/v1/certs';
     /** Public identifier (not a secret). Config 'google_login.client_id' overrides it; '' disables the feature. */
-    public const CLIENT_ID = '';
+    public const CLIENT_ID = '277098815902-ln1je7lnfr48aa87nebau6d3lr53d6lo.apps.googleusercontent.com';
 
     /** @var null|callable(): string */
     private static $certs = null;
