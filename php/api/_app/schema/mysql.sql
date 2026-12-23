@@ -151,4 +151,14 @@ CREATE TABLE IF NOT EXISTS connect_orders (
   created_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   PRIMARY KEY (business_id, order_id),
   CONSTRAINT fk_connect_orders_business FOREIGN KEY (business_id) REFERENCES businesses (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Schema version 5: "Continue with Google". google_sub is Google's stable account id.
+CREATE TABLE IF NOT EXISTS google_accounts (
+  google_sub VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  user_id VARCHAR(22) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  created_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  PRIMARY KEY (google_sub),
+  UNIQUE KEY uq_google_accounts_user (user_id),
+  CONSTRAINT fk_google_accounts_user FOREIGN KEY (user_id) REFERENCES users (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

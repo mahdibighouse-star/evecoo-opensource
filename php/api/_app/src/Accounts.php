@@ -13,7 +13,7 @@ final class Accounts
      * @param array{email:string,password:string,businessName:string} $i
      * @return array{token:string,businessId:string}
      */
-    public static function signup(array $i, string $locale): array
+    public static function signup(array $i, string $locale, ?string $googleSub = null): array
     {
         $email = self::normEmail((string) $i['email']);
         if (self::emailExists($email)) self::taken();
@@ -22,7 +22,7 @@ final class Accounts
         $userId = Ids::new();
         $now = Time::nowIso();
         try {
-            Db::tx(static function () use ($businessId, $userId, $email, $hash, $now, $locale, $i): void {
+            Db::tx(static function () use ($businessId, $userId, $email, $hash, $now, $locale, $i, $googleSub): void {
                 Db::run(
                     'INSERT INTO businesses (id, name, locale, card_name, card_reward, created_at) VALUES (?, ?, ?, ?, ?, ?)',
                     [
@@ -34,6 +34,7 @@ final class Accounts
                     'INSERT INTO users (id, business_id, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)',
                     [$userId, $businessId, $email, $hash, 'owner', $now],
                 );
+                if ($googleSub !== null) GoogleLogin::link($googleSub, $userId);
             });
         } catch (\PDOException $e) {
             if (Db::isUniqueViolation($e)) self::taken();

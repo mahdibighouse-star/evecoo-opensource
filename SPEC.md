@@ -7,6 +7,7 @@ Auth: `Authorization: Bearer <token>` (any scheme, e.g. signed/random token stor
 ## API (exact)
 - POST /api/auth/signup {email,password,businessName} -> 201 {token,businessId}; duplicate email -> 409
 - POST /api/auth/login {email,password} -> 200 {token,role} (works for owner and staff); bad creds -> 401
+- GET  /api/auth/google -> {clientId} ('' = Google sign-in off). POST {credential,nonce,password?,businessName?} -> 200 {token,role}; 401 google_invalid; 409 google_password_required (existing e-mail account, link it with its password once) / google_business_required (new owner)
 - GET  /api/auth/me -> {email,role,businessId,businessName}; no/invalid token -> 401
 - PUT/GET /api/card (owner for PUT; any role GET) {name,reward,stampsRequired(int 2-20),color(#hex)}
 - GET  /api/public/card/:businessId -> card fields (no auth)

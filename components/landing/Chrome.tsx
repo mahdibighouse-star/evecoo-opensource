@@ -67,7 +67,7 @@ export function SiteFooter({ tagline }: { tagline?: string }) {
   const cols: [string, [string, string][]][] = [
     ['product', [['how', '/#how'], ['pricing', '/#pricing'], ['faq', '/#faq']]],
     ['resources', [['benefits', '/#benefits'], ['features', '/#features'], ['compare', '/#service'], ['industries', '/#benefits'], ['blog', '/']]],
-    ['legal', [['privacy', 'https://bighousepromo.com/polituque'], ['terms', 'https://bighousepromo.com/conditions'], ['imprint', '/contact'], ['support', '/support'], ['contact', '/contact'], ['security', '/security']]],
+    ['legal', [['privacy', 'https://bighousepromo.com/politique-de-confidentialite/'], ['terms', 'https://bighousepromo.com/conditions'], ['imprint', '/contact'], ['support', '/support'], ['contact', '/contact'], ['security', '/security']]],
   ];
   return (
     <footer className="site-footer" id="support">
