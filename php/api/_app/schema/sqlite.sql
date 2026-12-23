@@ -135,4 +135,11 @@ CREATE TABLE IF NOT EXISTS connect_orders (
   order_id TEXT NOT NULL,
   created_at TEXT NOT NULL,
   PRIMARY KEY (business_id, order_id)
+);
+
+-- Schema version 5: "Continue with Google". google_sub is Google's stable account id.
+CREATE TABLE IF NOT EXISTS google_accounts (
+  google_sub TEXT NOT NULL PRIMARY KEY,
+  user_id TEXT NOT NULL UNIQUE REFERENCES users (id),
+  created_at TEXT NOT NULL
 )

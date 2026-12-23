@@ -188,5 +188,10 @@ html.i18n-pending body { visibility: hidden; }
 .pw-bars span { height: 6px; border-radius: 9999px; background: var(--border); transition: background .25s var(--ease); }
 .pw-text { margin: 0; font-size: .85rem; }
 .auth-card a.btn { width: 100%; }
+.auth-card .google-btn { background: #fff; color: #1f1f1f; border: 1px solid #747775; gap: 10px; }
+.auth-card .google-btn:hover { background: #f2f4f7; color: #1f1f1f; border-color: #747775; }
+.auth-or { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--muted); font-size: .875rem; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+.auth-card .link-btn { display: block; margin: 12px auto 0; padding: 10px; background: none; border: 0; color: var(--brand); font: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .pw-bars span { transition: none; } }
 @media print { body.printing-poster { margin: 0; background: #fff; } }

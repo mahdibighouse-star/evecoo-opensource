@@ -12,7 +12,7 @@ defined('EVECOO') || exit;
 final class Db
 {
     /** Bump when schema/*.sql gains tables or indexes; every statement there is idempotent (IF NOT EXISTS). */
-    public const SCHEMA_VERSION = 4;
+    public const SCHEMA_VERSION = 5;
 
     private static ?\PDO $pdo = null;
     private static ?string $driver = null;

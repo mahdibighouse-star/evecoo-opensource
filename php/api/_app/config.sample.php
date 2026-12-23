@@ -44,6 +44,11 @@ return [
         'key_file' => '',
         'key_json' => '',
     ],
+    // "Continue with Google": OAuth client ID (type Web, public, no secret needed) whose authorized redirect URI is
+    // <site>/login/. Remove the key to use the ID built into GoogleLogin.php; '' hides the button.
+    'google_login' => [
+        'client_id' => '',
+    ],
     // [limit, windowSeconds]; these are the production defaults when a key is absent.
     'rate_limit' => [
         'enabled' => true,

@@ -25,6 +25,22 @@ return [
         return Http::json(Accounts::login($input));
     }),
 
+    App::route('GET', '/api/auth/google', static fn (Request $r, array $params): Response
+        => Http::json(['clientId' => GoogleLogin::clientId()])),
+
+    // 409 google_password_required / google_business_required: repeat the call with that field added.
+    App::route('POST', '/api/auth/google', static function (Request $r, array $params): Response {
+        RateLimit::hit('login_ip', $r->ip);
+        $b = Http::readJson($r);
+        return Http::json(GoogleLogin::login(
+            Validate::str($b, 'credential', 1, 4096),
+            Validate::str($b, 'nonce', 16, 200),
+            isset($b['password']) ? Validate::anyPassword($b) : null,
+            isset($b['businessName']) ? Validate::str($b, 'businessName', 1, 100) : null,
+            $r,
+        ));
+    }),
+
     App::route('GET', '/api/auth/me', static function (Request $r, array $params): Response {
         $u = Auth::requireUser($r);
         return Http::json([
