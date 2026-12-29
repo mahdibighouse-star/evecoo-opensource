@@ -41,6 +41,7 @@ final class Card
             [$card['name'], $card['reward'], $card['stampsRequired'], $card['color'], $businessId],
         );
         if (array_key_exists('icon', $card)) CardAssets::setIcon($businessId, $card['icon']);
+        if (array_key_exists('wallpaper', $card)) CardAssets::setWallpaper($businessId, $card['wallpaper']);
         return self::get($businessId);
     }
 }

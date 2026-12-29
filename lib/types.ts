@@ -9,6 +9,9 @@ export type Card = {
   icon: string | null;
   logo: string | null;
   stampImage: string | null;
+  /** Wallpaper name, 'none', 'custom' (owner photo) or null (default). */
+  wallpaper: string | null;
+  wallpaperImage: string | null;
 };
 export type PublicCard = Card & { businessId: string; businessName: string };
 export type StampResult = { stamps: number; redeemable: boolean };
@@ -38,6 +41,9 @@ export type PassJson = {
   icon: string | null;
   logo: string | null;
   stampImage: string | null;
+  /** Wallpaper name, 'none', 'custom' (owner photo) or null (default). */
+  wallpaper: string | null;
+  wallpaperImage: string | null;
 };
 export type MessageKind = 'broadcast' | 'winback' | 'birthday' | 'welcome';
 export type MessageSummary = {

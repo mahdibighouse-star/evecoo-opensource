@@ -161,4 +161,13 @@ CREATE TABLE IF NOT EXISTS google_accounts (
   PRIMARY KEY (google_sub),
   UNIQUE KEY uq_google_accounts_user (user_id),
   CONSTRAINT fk_google_accounts_user FOREIGN KEY (user_id) REFERENCES users (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Schema version 6: card wallpaper (library name, 'none', 'custom' = the owner's photo; no row or NULL = default).
+CREATE TABLE IF NOT EXISTS card_wallpapers (
+  business_id VARCHAR(22) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  wallpaper VARCHAR(32) NULL,
+  image MEDIUMTEXT NULL,
+  PRIMARY KEY (business_id),
+  CONSTRAINT fk_card_wallpapers_business FOREIGN KEY (business_id) REFERENCES businesses (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

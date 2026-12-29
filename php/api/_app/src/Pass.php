@@ -27,6 +27,8 @@ final class Pass
             'icon' => $v['icon'],
             'logo' => $v['logo'],
             'stampImage' => $v['stampImage'],
+            'wallpaper' => $v['wallpaper'],
+            'wallpaperImage' => $v['wallpaperImage'],
         ];
     }
 }

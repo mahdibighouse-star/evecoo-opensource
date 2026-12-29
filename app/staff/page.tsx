@@ -7,6 +7,7 @@ import type { PassJson, StampResult } from '@/lib/types';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useT } from '@/components/I18nProvider';
 import StampCard from '@/components/StampCard';
+import { stampLook } from '@/lib/card-look';
 import { errorText } from '@/components/dashboard/errorText';
 import s from './staff.module.css';
 
@@ -163,6 +164,8 @@ export default function StaffPage() {
                   color={pass.color}
                   rewardLabel={t('card.rewardLabel', { reward: pass.reward })}
                   progressLabel={t('card.progress', { stamps: pass.stamps, total: pass.stampsRequired })}
+                  logo={pass.logo}
+                  {...stampLook(pass)}
                 />
                 <div className={s.actions}>
                   <button className={s.stamp} disabled={busy || pass.redeemable} onClick={() => act('stamp')}>{t('staff.addStamp')}</button>

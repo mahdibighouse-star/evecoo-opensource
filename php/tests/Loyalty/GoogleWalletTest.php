@@ -109,4 +109,26 @@ final class GoogleWalletTest extends TestCase
         GoogleWallet::sync($c); // no exception
         $this->assertSame(200, $this->req('POST', '/api/stamps', ['customerId' => $c], $b['token'])->status);
     }
+
+    public function testWalletCardCarriesTheShopsOwnLogoAndWallpaper(): void
+    {
+        $calls = [];
+        GoogleWallet::setTransport(static function (string $m, string $url, array $h, string $body) use (&$calls): array {
+            if (!str_contains($url, 'oauth2')) $calls[] = [$m, $url, json_decode($body, true)];
+            return str_contains($url, 'oauth2') ? [200, '{"access_token":"tok"}'] : [200, '{}'];
+        });
+        $b = $this->seedBusiness(['name' => 'Momo']);
+        $card = ['name' => 'N', 'reward' => 'R', 'stampsRequired' => 5, 'color' => '#112233'];
+        $this->req('PUT', '/api/card', $card, $b['token']);
+        [$m, $url, $c] = $calls[0];
+        $this->assertSame(['PATCH', GoogleWallet::API . '/loyaltyClass/' . rawurlencode(GoogleWallet::classId($b['businessId']))], [$m, $url]);
+        $this->assertSame('https://biome.test/wallet-letter/m.png', $c['programLogo']['sourceUri']['uri'], 'first letter, not our logo');
+        $this->assertStringStartsWith('https://biome.test/api/index.php/public/card/' . $b['businessId'] . '/hero.png?v=', $c['heroImage']['sourceUri']['uri']);
+        $this->assertSame('#112233', $c['hexBackgroundColor']);
+
+        $this->req('PUT', '/api/card/image/logo', ['data' => CardAssetsTest::url('image/png', CardAssetsTest::PNG)], $b['token']);
+        $this->assertStringContainsString('/public/card/' . $b['businessId'] . '/logo.png?v=', end($calls)[2]['programLogo']['sourceUri']['uri']);
+        $this->req('PUT', '/api/card', $card + ['wallpaper' => 'none'], $b['token']);
+        $this->assertNull(end($calls)[2]['heroImage'], 'plain colour clears the banner');
+    }
 }

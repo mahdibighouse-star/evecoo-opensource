@@ -56,7 +56,7 @@ final class CardAssetsTest extends TestCase
     public function testEmptyForShopWithoutAssets(): void
     {
         $b = $this->seedBusiness();
-        $this->assertSame(['icon' => null, 'logo' => null, 'stampImage' => null], CardAssets::get($b['businessId']));
+        $this->assertSame(['icon' => null, 'logo' => null, 'stampImage' => null, 'wallpaper' => null, 'wallpaperImage' => null], CardAssets::get($b['businessId']));
     }
 
     public function testStoresIconAndImages(): void
@@ -65,7 +65,7 @@ final class CardAssetsTest extends TestCase
         $logo = self::url('image/png', self::PNG);
         CardAssets::setImage($b['businessId'], 'logo', $logo);
         CardAssets::setIcon($b['businessId'], 'pizza');
-        $this->assertSame(['icon' => 'pizza', 'logo' => $logo, 'stampImage' => null], CardAssets::get($b['businessId']));
+        $this->assertSame(['icon' => 'pizza', 'logo' => $logo, 'stampImage' => null, 'wallpaper' => null, 'wallpaperImage' => null], CardAssets::get($b['businessId']));
         CardAssets::setImage($b['businessId'], 'logo', null);
         $this->assertNull(CardAssets::get($b['businessId'])['logo']);
         $this->assertCount(16, CardAssets::ICONS);
@@ -121,5 +121,46 @@ final class CardAssetsTest extends TestCase
         $this->assertNull($d['icon']);
         $this->assertNull($d['stampImage']);
         $this->assertNull(self::body($put(['icon' => null]))['icon']);
+    }
+
+    public function testWallpaperChoicePhotoAndFallback(): void
+    {
+        $b = $this->seedBusiness();
+        $card = ['name' => 'N', 'reward' => 'R', 'stampsRequired' => 5, 'color' => '#112233'];
+        $put = fn (mixed $w): int => $this->req('PUT', '/api/card', $card + ['wallpaper' => $w], $b['token'])->status;
+        $this->assertSame(200, $put('zellige'));
+        $this->assertSame(400, $put('../../config'));
+        $this->assertSame(400, $put('custom'), 'custom needs a photo');
+        $this->req('PUT', '/api/card', $card, $b['token']);
+        $this->assertSame('zellige', $this->req('GET', '/api/public/card/' . $b['businessId'])->data['wallpaper'], 'kept when not sent');
+        $photo = self::url('image/png', self::PNG);
+        $r = $this->req('PUT', '/api/card/image/wallpaper', ['data' => $photo], $b['token']);
+        $this->assertSame(['custom', $photo], [$r->data['wallpaper'], $r->data['wallpaperImage']]);
+        $r = $this->req('DELETE', '/api/card/image/wallpaper', null, $b['token']);
+        $this->assertSame([null, null], [$r->data['wallpaper'], $r->data['wallpaperImage']]);
+    }
+
+    public function testWalletImagesAreDrawnFromTheShopsOwnCard(): void
+    {
+        $b = $this->seedBusiness();
+        $url = '/api/public/card/' . $b['businessId'];
+        $this->assertSame(404, $this->req('GET', $url . '/logo.png')->status, 'no logo yet');
+        $this->assertSame(404, $this->req('GET', $url . '/config.php')->status);
+        $im = imagecreatetruecolor(40, 20);
+        imagefilledrectangle($im, 0, 0, 40, 20, 0xFF0000);
+        ob_start();
+        imagepng($im);
+        CardAssets::setImage($b['businessId'], 'logo', self::url('image/png', (string) ob_get_clean()));
+        $r = $this->req('GET', $url . '/logo.png');
+        $this->assertSame('image/png', $r->headers['Content-Type']);
+        $logo = imagecreatefromstring((string) $r->raw);
+        $this->assertSame([660, 660], [imagesx($logo), imagesy($logo)]);
+        $this->assertSame([0xFF0000, 0xFFFFFF], [imagecolorat($logo, 330, 330), imagecolorat($logo, 5, 5)]);
+        foreach (CardAssets::WALLPAPERS as $w) {
+            CardAssets::setWallpaper($b['businessId'], $w);
+            $hero = $this->req('GET', $url . '/hero.png');
+            if ($w === 'none') { $this->assertSame(404, $hero->status); continue; }
+            $this->assertSame([1032, 336], array_slice(getimagesizefromstring((string) $hero->raw), 0, 2), $w);
+        }
     }
 }

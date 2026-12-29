@@ -158,3 +158,13 @@
 .wp-ring-n.is-long b { font-size: 4.4cqw; }
 .wp-ring-n.is-long i { font-size: 2.5cqw; }
 .wp-mark-img { object-fit: contain; border-radius: 1.6cqw; background: #fff; }
+
+/* Merchant wallpaper behind the whole pass: clear in the banner, veiled with the card colour behind text. */
+.wp > .wp-paper { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.wp-paper::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wp-bg) calc(78% + var(--photo, 0%)), transparent) 0, color-mix(in srgb, var(--wp-bg) calc(62% + var(--photo, 0%)), transparent) 15cqw, transparent 22cqw, transparent 34cqw, color-mix(in srgb, var(--wp-bg) calc(78% + var(--photo, 0%)), transparent) 46cqw);
+}
+.wp-back > .wp-paper::after { background: color-mix(in srgb, var(--wp-bg) calc(82% + var(--photo, 0%)), transparent); }
+.wp-paper ~ .wp-strip .wp-strip-plain { background: none; }
+.wp-paper ~ .wp-head .wp-mark-img { width: 13cqw; height: 13cqw; border-radius: 3cqw; box-shadow: 0 .6cqw 2cqw rgba(7, 17, 48, .22); }
