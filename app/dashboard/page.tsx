@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signOut, useSession } from '@/lib/client';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
@@ -65,6 +66,7 @@ export default function DashboardPage() {
           <header className={s.header}>
             <h1>{t('dashboard.title')}</h1>
             {user && <p>{t('dashboard.signedInAs', { business: user.businessName, email: user.email })}</p>}
+            {user && <Link className={`btn ${s.scanBtn}`} href="/staff/"><Icon name="qr" />{t('dashboard.scan')}</Link>}
           </header>
           {loading && <p className="muted">{t('common.loading')}</p>}
           {!loading && !user && <p className="error">{t('dashboard.sessionError')}</p>}

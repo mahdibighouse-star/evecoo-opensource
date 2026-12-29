@@ -312,7 +312,7 @@ export function WalletPass(p: WalletPassProps) {
         {bk.address !== null && <div><dt>{t('wallet.back.address')}</dt><dd>{bk.address ?? t('wallet.back.addressPh')}</dd></div>}
         {bk.hours !== null && <div><dt>{t('wallet.back.hours')}</dt><dd>{bk.hours ?? t('wallet.back.hoursPh')}</dd></div>}
       </dl>
-      <div className="wp-pills">{walletPill('apple')}{walletPill('google')}</div>
+      {pass.slug !== 'custom' && <div className="wp-pills">{walletPill('apple')}{walletPill('google')}</div>}
       <button ref={backBtn} type="button" className="wp-backbtn" onClick={toggle} tabIndex={p.inactive ? -1 : undefined}>
         <span className="wp-backbtn-i"><FlipIcon /></span>{t('wallet.flipToFront')}
       </button>
