@@ -82,6 +82,7 @@ export function PricingB() {
           <small className="ey">{t('landing.pricb.included')}</small>
           <ul>{items.map((i) => <li key={i}><IlloSvg data={iconsUiCheckCircle} className="ck" width={20} height={20} />{t(`landing.price.i${i}`)}</li>)}</ul>
           <p>{t('landing.price.foot')}</p>
+          <p>{t('landing.price.pro')}</p>
         </div>
       </div>
     </section>

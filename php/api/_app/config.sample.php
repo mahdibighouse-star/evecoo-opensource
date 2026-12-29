@@ -35,6 +35,9 @@ return [
     'cron' => [
         'secret' => '',
     ],
+    // Platform administrators (/admin/). Each needs an existing account linked with "Continue with Google", which
+    // proves the address is theirs. Alternatively api/_app/admins.php returning the same list.
+    'admin_emails' => [],
     // Google Wallet "Add to Google Wallet" + live stamp updates. Leave empty to disable (the button answers 503).
     // issuer_id: Google Pay & Wallet Console -> Google Wallet API. key_file: service-account JSON key, kept OUTSIDE
     // public_html. No folder outside public_html (Hostinger Agency)? Paste the JSON key's text into key_json instead:
@@ -62,5 +65,7 @@ return [
         'reset_ip' => [20, 900],          // POST /api/auth/password/reset per IP
         'password_change' => [10, 900],   // POST /api/auth/password/change per user (cleared on success)
         'cron_ip' => [30, 3600],          // POST /api/cron/automations per IP
+        'client_email' => [500, 86400],   // e-mails to clients per shop
+        'unsubscribe_ip' => [60, 3600],
     ],
 ];

@@ -42,7 +42,7 @@ done < <(find "$PUB" -name index.html -not -path "$PUB/api/*" -print0)
 
 mkdir -p "$PUB/api"
 cp -R php/api/. "$PUB/api/"
-rm -f "$PUB/api/_app/config.php"
+rm -f "$PUB/api/_app/config.php" "$PUB/api/_app/admins.php"
 rm -rf "$PUB/api/_app/var"
 mkdir -p "$PUB/api/_app/var"
 

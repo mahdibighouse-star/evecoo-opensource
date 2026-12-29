@@ -11,6 +11,9 @@ defined('EVECOO') || exit;
  */
 interface Mailer
 {
-    /** $to is a validated address; $text and $html carry the same content. */
-    public function send(string $to, string $subject, string $text, string $html): void;
+    /**
+     * $to is a validated address; $text and $html carry the same content.
+     * @param array{fromName?:string,replyTo?:string,unsubscribe?:string} $opts unsubscribe = one-click POST URL
+     */
+    public function send(string $to, string $subject, string $text, string $html, array $opts = []): void;
 }

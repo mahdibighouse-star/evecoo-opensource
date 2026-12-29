@@ -13,12 +13,13 @@ final class PhpMailMailer implements Mailer
         if (!self::headerSafe($from) || $from === '') throw new \RuntimeException('mail.from missing or invalid');
     }
 
-    public function send(string $to, string $subject, string $text, string $html): void
+    public function send(string $to, string $subject, string $text, string $html, array $opts = []): void
     {
         if (!self::headerSafe($to)) throw new \RuntimeException('invalid recipient');
+        foreach ($opts as $o) if (!self::headerSafe($o)) throw new \RuntimeException('invalid header');
         $boundary = 'evecoo-' . bin2hex(random_bytes(12));
         $headers = implode("\r\n", [
-            'From: ' . $this->from,
+            ...Mail::headerLines($this->from, $opts),
             'MIME-Version: 1.0',
             'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
         ]);

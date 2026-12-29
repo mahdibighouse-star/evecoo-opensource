@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useT } from '@/components/I18nProvider';
 import { SiteNav, SiteFooter } from './Chrome';
+import { MAIN_SITE } from './site';
 import '@/app/landing.css';
 
-export const MAIN_SITE = 'https://bighousepromo.com';
+export { MAIN_SITE };
 
 /** Support / contact / security: title, intro, `sections` numbered blocks from info.<page>.sN.*, then the operator card. */
 export function InfoPage({ page, sections, extra }: { page: 'support' | 'contact' | 'security'; sections: number; extra?: React.ReactNode }) {

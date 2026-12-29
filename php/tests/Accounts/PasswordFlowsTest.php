@@ -31,7 +31,7 @@ final class PasswordFlowsTest extends TestCase
             {
             }
 
-            public function send(string $to, string $subject, string $text, string $html): void
+            public function send(string $to, string $subject, string $text, string $html, array $opts = []): void
             {
                 $this->box[] = compact('to', 'subject', 'text', 'html');
             }
@@ -209,7 +209,7 @@ final class PasswordFlowsTest extends TestCase
     {
         $s = $this->seedBusiness();
         Mail::setMailer(new class implements Mailer {
-            public function send(string $to, string $subject, string $text, string $html): void
+            public function send(string $to, string $subject, string $text, string $html, array $opts = []): void
             {
                 throw new \RuntimeException('smtp down');
             }

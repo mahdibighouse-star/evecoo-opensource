@@ -150,3 +150,24 @@ CREATE TABLE IF NOT EXISTS card_wallpapers (
   wallpaper TEXT NULL,
   image TEXT NULL
 );
+
+-- Schema version 7: client e-mails (consent_at = the client agreed to marketing e-mails), permanent opt-outs
+-- (sha256 only, so they survive the client's deletion) and paid plans (no row = 'free').
+CREATE TABLE IF NOT EXISTS customer_contacts (
+  customer_id TEXT NOT NULL PRIMARY KEY REFERENCES customers (id),
+  email TEXT NOT NULL,
+  consent_at TEXT NULL,
+  unsub_token TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS email_optouts (
+  hash TEXT NOT NULL PRIMARY KEY,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS business_plans (
+  business_id TEXT NOT NULL PRIMARY KEY REFERENCES businesses (id),
+  plan TEXT NOT NULL DEFAULT 'free',
+  requested_at TEXT NULL,
+  updated_at TEXT NOT NULL
+);

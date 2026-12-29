@@ -23,10 +23,12 @@ final class ResendMailer implements Mailer
         $this->transport = $transport ?? self::post(...);
     }
 
-    public function send(string $to, string $subject, string $text, string $html): void
+    public function send(string $to, string $subject, string $text, string $html, array $opts = []): void
     {
         $payload = (string) json_encode(
-            ['from' => $this->from, 'to' => [$to], 'subject' => $subject, 'text' => $text, 'html' => $html],
+            ['from' => Mail::fromHeader($this->from, $opts), 'to' => [$to], 'subject' => $subject, 'text' => $text, 'html' => $html]
+                + (isset($opts['replyTo']) ? ['reply_to' => $opts['replyTo']] : [])
+                + (isset($opts['unsubscribe']) ? ['headers' => Mail::unsubscribeHeaders($opts['unsubscribe'])] : []),
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
         );
         $status = ($this->transport)(self::ENDPOINT, [

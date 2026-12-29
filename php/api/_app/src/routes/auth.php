@@ -45,7 +45,7 @@ return [
         $u = Auth::requireUser($r);
         return Http::json([
             'email' => $u['email'], 'role' => $u['role'], 'businessId' => $u['businessId'], 'businessName' => $u['businessName'],
-        ]);
+        ] + (Admin::is($u) ? ['admin' => true] : []));
     }),
 
     App::route('POST', '/api/staff', static function (Request $r, array $params): Response {

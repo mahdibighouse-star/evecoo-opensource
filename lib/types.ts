@@ -1,5 +1,19 @@
 export type Role = 'owner' | 'staff';
-export type SessionUser = { id: string; email: string; role: Role; businessId: string; businessName: string };
+export type SessionUser = { id: string; email: string; role: Role; businessId: string; businessName: string; admin?: boolean };
+export type Client = {
+  id: string;
+  name: string;
+  email: string | null;
+  birthday: string | null;
+  stamps: number;
+  createdAt: string;
+  lastVisit: string | null;
+  /** Agreed to e-mails and did not unsubscribe. */
+  canEmail: boolean;
+  optedOut: boolean;
+};
+export type PlanInfo = { plan: 'free' | 'pro'; requestedAt: string | null; clients: number };
+export type Shop = PlanInfo & { id: string; name: string; email: string; createdAt: string };
 export type Card = {
   name: string;
   reward: string;

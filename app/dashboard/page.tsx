@@ -9,6 +9,7 @@ import { useT } from '@/components/I18nProvider';
 import Stats from '@/components/dashboard/Stats';
 import CardEditor from '@/components/dashboard/CardEditor';
 import Messages from '@/components/dashboard/Messages';
+import Clients from '@/components/dashboard/Clients';
 import StaffManager from '@/components/dashboard/StaffManager';
 import ConnectKeys from '@/components/dashboard/ConnectKeys';
 import JoinLink from '@/components/dashboard/JoinLink';
@@ -17,8 +18,8 @@ import Settings from '@/components/dashboard/Settings';
 import Icon from '@/components/dashboard/icons';
 import s from '@/components/dashboard/dashboard.module.css';
 
-const NAV = ['overview', 'card', 'messages', 'team', 'join', 'poster', 'connect', 'settings'] as const;
-const ICON: Record<(typeof NAV)[number], string> = { overview: 'overview', card: 'card', messages: 'messages', team: 'team', join: 'link', poster: 'qr', connect: 'link', settings: 'settings' };
+const NAV = ['overview', 'clients', 'card', 'messages', 'team', 'join', 'poster', 'connect', 'settings'] as const;
+const ICON: Record<(typeof NAV)[number], string> = { overview: 'overview', clients: 'clients', card: 'card', messages: 'messages', team: 'team', join: 'link', poster: 'qr', connect: 'link', settings: 'settings' };
 
 export default function DashboardPage() {
   const { t } = useT();
@@ -67,12 +68,14 @@ export default function DashboardPage() {
             <h1>{t('dashboard.title')}</h1>
             {user && <p>{t('dashboard.signedInAs', { business: user.businessName, email: user.email })}</p>}
             {user && <Link className={`btn ${s.scanBtn}`} href="/staff/"><Icon name="qr" />{t('dashboard.scan')}</Link>}
+            {user?.admin && <Link className={`btn btn-secondary ${s.scanBtn} ${s.adminBtn}`} href="/admin/">{t('dashboard.admin')}</Link>}
           </header>
           {loading && <p className="muted">{t('common.loading')}</p>}
           {!loading && !user && <p className="error">{t('dashboard.sessionError')}</p>}
           {user && (
             <>
               <Stats />
+              <Clients ownerEmail={user.email} />
               <CardEditor businessName={user.businessName} onRenamed={setShopName} />
               <Messages />
               <StaffManager />

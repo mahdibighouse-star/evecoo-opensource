@@ -171,3 +171,30 @@ CREATE TABLE IF NOT EXISTS card_wallpapers (
   PRIMARY KEY (business_id),
   CONSTRAINT fk_card_wallpapers_business FOREIGN KEY (business_id) REFERENCES businesses (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Schema version 7: client e-mails (consent_at = the client agreed to marketing e-mails), permanent opt-outs
+-- (sha256 only, so they survive the client's deletion) and paid plans (no row = 'free').
+CREATE TABLE IF NOT EXISTS customer_contacts (
+  customer_id VARCHAR(22) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  email VARCHAR(254) NOT NULL,
+  consent_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL,
+  unsub_token VARCHAR(43) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  PRIMARY KEY (customer_id),
+  UNIQUE KEY uq_customer_contacts_token (unsub_token),
+  CONSTRAINT fk_customer_contacts_customer FOREIGN KEY (customer_id) REFERENCES customers (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS email_optouts (
+  hash CHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  created_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  PRIMARY KEY (hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS business_plans (
+  business_id VARCHAR(22) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  plan VARCHAR(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT 'free',
+  requested_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL,
+  updated_at CHAR(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  PRIMARY KEY (business_id),
+  CONSTRAINT fk_business_plans_business FOREIGN KEY (business_id) REFERENCES businesses (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

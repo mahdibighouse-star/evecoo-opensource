@@ -74,8 +74,11 @@ return [
         $businessId = Validate::str($b, 'businessId', 1, 200);
         $name = Validate::str($b, 'name', 1, 80);
         $birthday = Validate::isoDate($b, 'birthday');
+        $email = ($b['email'] ?? null) === null ? null : Clients::email($b);
         RateLimit::hit('customer_business', $businessId);
-        return Http::json(Loyalty::createCustomer(['businessId' => $businessId, 'name' => $name, 'birthday' => $birthday]), 201);
+        return Http::json(Loyalty::createCustomer([
+            'businessId' => $businessId, 'name' => $name, 'birthday' => $birthday, 'email' => $email, 'marketing' => $b['marketing'] ?? false,
+        ]), 201);
     }),
     App::route('POST', '/api/stamps', function (Request $r, array $params): Response {
         $u = Auth::requireUser($r);

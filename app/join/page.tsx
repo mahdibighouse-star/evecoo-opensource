@@ -8,6 +8,7 @@ import { api, ApiClientError } from '@/lib/client';
 import { useRouteId } from '@/lib/route-id';
 import type { PublicCard } from '@/lib/types';
 import { stampLook } from '@/lib/card-look';
+import { MAIN_SITE } from '@/components/landing/site';
 import s from './join.module.css';
 
 export default function JoinPage() {
@@ -17,6 +18,8 @@ export default function JoinPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [marketing, setMarketing] = useState(false);
   const [birthday, setBirthday] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,7 +51,7 @@ export default function JoinPage() {
     setError(null);
     try {
       const r = await api<{ customerId: string; passUrl: string }>('/api/customers', {
-        body: { businessId, name, ...(birthday ? { birthday } : {}) },
+        body: { businessId, name, email, marketing, ...(birthday ? { birthday } : {}) },
       });
       window.location.assign(r.passUrl);
     } catch (err) {
@@ -82,6 +85,13 @@ export default function JoinPage() {
         <form className={s.form} onSubmit={onSubmit}>
           <label className={s.label} htmlFor="name">{t('join.field.name')}</label>
           <input id="name" className={s.input} required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+          <label className={s.label} htmlFor="email">{t('join.field.email')}</label>
+          <input id="email" className={s.input} type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-describedby="email-hint" />
+          <span className={s.hint} id="email-hint">{t('join.field.emailHint', { business: card.businessName })} <a href={`${MAIN_SITE}/polituque`} target="_blank" rel="noopener">{t('join.privacy')}</a></span>
+          <label className={s.check}>
+            <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
+            <span>{t('join.field.marketing', { business: card.businessName })}</span>
+          </label>
           <label className={s.label} htmlFor="birthday">{t('join.field.birthday')}</label>
           <input id="birthday" className={s.input} type="date" value={birthday} onChange={(e) => setBirthday(e.target.value)} autoComplete="bday" />
           <span className={s.hint}>{t('join.field.birthdayHint')}</span>
