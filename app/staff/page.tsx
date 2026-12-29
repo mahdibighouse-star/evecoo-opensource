@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, signOut, useSession } from '@/lib/client';
 import type { PassJson, StampResult } from '@/lib/types';
@@ -10,9 +11,6 @@ import StampCard from '@/components/StampCard';
 import { stampLook } from '@/lib/card-look';
 import { errorText } from '@/components/dashboard/errorText';
 import s from './staff.module.css';
-
-type Detector = { detect(v: HTMLVideoElement): Promise<{ rawValue: string }[]> };
-type DetectorCtor = new (o: { formats: string[] }) => Detector;
 
 export default function StaffPage() {
   const { t } = useT();
@@ -28,7 +26,7 @@ export default function StaffPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    setCanScan('BarcodeDetector' in window);
+    setCanScan(!!navigator.mediaDevices?.getUserMedia);
   }, []);
 
   async function lookup(id: string) {
@@ -79,8 +77,8 @@ export default function StaffPage() {
     setScanning(true);
     let stream: MediaStream | null = null;
     try {
-      const Ctor = (window as unknown as { BarcodeDetector: DetectorCtor }).BarcodeDetector;
-      const detector = new Ctor({ formats: ['qr_code'] });
+      const { readQr } = await import('@/lib/scan-qr'); // loaded on first scan only
+      const canvas = document.createElement('canvas');
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
       const video = videoRef.current;
       if (!video) return;
@@ -88,16 +86,16 @@ export default function StaffPage() {
       await video.play();
       const deadline = Date.now() + 60_000;
       while (Date.now() < deadline) {
-        const found = await detector.detect(video);
-        if (found.length > 0) {
-          setCustomerId(found[0].rawValue);
-          await lookup(found[0].rawValue);
+        const id = readQr(video, canvas);
+        if (id) {
+          setCustomerId(id);
+          await lookup(id);
           return;
         }
-        await new Promise((r) => setTimeout(r, 250));
+        await new Promise((r) => setTimeout(r, 200));
       }
-    } catch {
-      setError(t('staff.scan.failed'));
+    } catch (e) {
+      setError(t(e instanceof DOMException && e.name === 'NotAllowedError' ? 'staff.scan.denied' : 'staff.scan.failed'));
     } finally {
       stream?.getTracks().forEach((tr) => tr.stop());
       setScanning(false);
@@ -117,7 +115,7 @@ export default function StaffPage() {
           <span className={s.mark} aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           </span>
-          <div>
+          <div className={s.names}>
             <div className={s.title}>{t('staff.title')}</div>
             {user && <div className={s.biz}>{t('staff.signedInAs', { business: user.businessName })}</div>}
           </div>
@@ -128,6 +126,7 @@ export default function StaffPage() {
         </div>
       </header>
       <div className={s.wrap}>
+        {user?.role === 'owner' && <Link className={s.back} href="/dashboard/">{t('staff.backToDashboard')}</Link>}
         {loading && <p className={s.note}>{t('common.loading')}</p>}
         {!loading && !user && <p className="error">{t('staff.sessionError')}</p>}
         {user && (

@@ -2,7 +2,9 @@
 .top { background: var(--primary, #0B1F44); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px; position: sticky; top: 0; z-index: 5; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mark { width: 34px; height: 34px; border-radius: 10px; background: var(--brand, #6D3BF5); display: grid; place-items: center; flex: none; }
-.title { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+.names { min-width: 0; }
+.title { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.back { align-self: flex-start; padding: 10px 4px; color: var(--brand, #6D3BF5); font-weight: 500; }
 .biz { font-size: 13px; color: rgba(255,255,255,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .logout { min-height: 44px; padding: 0 14px; border-radius: 9999px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font: inherit; font-size: 14px; cursor: pointer; flex: none; white-space: nowrap; }
 .wrap { max-width: 520px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
