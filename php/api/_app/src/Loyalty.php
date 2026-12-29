@@ -15,10 +15,13 @@ final class Loyalty
         $businessId = (string) ($i['businessId'] ?? '');
         if (Db::one('SELECT id FROM businesses WHERE id = ?', [$businessId]) === null) self::notFound();
         $id = Ids::new();
-        Db::run(
-            'INSERT INTO customers (id, business_id, name, birthday, stamps, created_at) VALUES (?, ?, ?, ?, 0, ?)',
-            [$id, $businessId, $name, $birthday, Time::nowIso()],
-        );
+        Db::tx(static function () use ($id, $businessId, $name, $birthday, $i): void {
+            Db::run(
+                'INSERT INTO customers (id, business_id, name, birthday, stamps, created_at) VALUES (?, ?, ?, ?, 0, ?)',
+                [$id, $businessId, $name, $birthday, Time::nowIso()],
+            );
+            Clients::setContact($id, $i['email'] ?? null, ($i['marketing'] ?? false) === true);
+        });
         return ['customerId' => $id, 'passUrl' => '/card/?id=' . $id];
     }
 

@@ -24,7 +24,7 @@ final class LogMailer implements Mailer
         return new self($path, in_array(PHP_SAPI, ['cli', 'cli-server', 'phpdbg'], true));
     }
 
-    public function send(string $to, string $subject, string $text, string $html): void
+    public function send(string $to, string $subject, string $text, string $html, array $opts = []): void
     {
         $entry = '--- ' . Time::nowIso() . "\nTo: $to\nSubject: $subject\n\n"
             . ($this->full ? $text : "[body withheld outside the dev server; set mail.driver to 'resend' or 'php']") . "\n\n";

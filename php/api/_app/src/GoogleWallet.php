@@ -55,15 +55,22 @@ final class GoogleWallet
         return self::SAVE_BASE . self::jwt($claims, $key['private_key']);
     }
 
-    /** Pushes the current stamp count to Google. Never throws for "card not in any wallet" (404). */
+    /** Pushes the current stamp count and name to Google. Never throws for "card not in any wallet" (404). */
     public static function sync(string $customerId): void
     {
         $v = Loyalty::customerView($customerId);
         if ($v === null) return;
-        $patch = ['loyaltyPoints' => self::points($v)];
+        $patch = ['loyaltyPoints' => self::points($v), 'accountName' => $v['name']];
         [$status] = self::call('PATCH', self::API . '/loyaltyObject/' . rawurlencode(self::objectId($customerId)), $patch);
         if ($status === 404) return;
         if ($status < 200 || $status >= 300) throw new \RuntimeException('google wallet: HTTP ' . $status);
+    }
+
+    /** A removed client's saved card: marked expired and stripped of the name. */
+    public static function expire(string $customerId): void
+    {
+        [$status] = self::call('PATCH', self::API . '/loyaltyObject/' . rawurlencode(self::objectId($customerId)), ['state' => 'EXPIRED', 'accountName' => '-']);
+        if ($status !== 404 && ($status < 200 || $status >= 300)) throw new \RuntimeException('google wallet: HTTP ' . $status);
     }
 
     /** Queues syncClass() for after the response; no-op when Google Wallet is off. */

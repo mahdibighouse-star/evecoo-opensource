@@ -89,7 +89,7 @@ export function useSession(require: 'owner' | 'any' = 'any'): { user: SessionUse
       try {
         const me = await api<Omit<SessionUser, 'id'> & { id?: string }>('/api/auth/me');
         if (cancelled) return;
-        const u = { id: me.id ?? '', email: me.email, role: me.role, businessId: me.businessId, businessName: me.businessName };
+        const u = { id: me.id ?? '', email: me.email, role: me.role, businessId: me.businessId, businessName: me.businessName, admin: me.admin };
         if (require === 'owner' && u.role !== 'owner') {
           router.replace('/staff');
           return;

@@ -12,7 +12,7 @@ Auth: `Authorization: Bearer <token>` (any scheme, e.g. signed/random token stor
 - PUT/GET /api/card (owner for PUT; any role GET) {name,reward,stampsRequired(int 2-20),color(#hex)}
 - GET  /api/public/card/:businessId -> card fields (no auth)
 - POST /api/staff (owner) {email,password} -> 201 {id}; staff gets 403 on owner-only routes
-- POST /api/customers (public) {businessId,name,birthday?(YYYY-MM-DD)} -> 201 {customerId,passUrl:"/card/<id>"}
+- POST /api/customers (public) {businessId,name,birthday?(YYYY-MM-DD),email?,marketing?:bool (agrees to the shop's e-mails)} -> 201 {customerId,passUrl:"/card/<id>"}
 - GET  /api/pass/:customerId/apple and /google (public) -> 200 JSON {serialNumber,stamps,stampsRequired,reward,businessName}
 - POST /api/stamps (owner|staff) {customerId} -> {stamps,redeemable:boolean}; stamps cap at stampsRequired; other business's customer -> 404
 - POST /api/redeem (owner|staff) {customerId} -> {stamps:0}; 409 if not redeemable
@@ -20,6 +20,10 @@ Auth: `Authorization: Bearer <token>` (any scheme, e.g. signed/random token stor
 - GET  /api/customers/:id/messages (public) -> array of messages that customer received
 - POST /api/automations/run (owner) -> {sent:n}: win-back message to customers with last stamp >30 days ago (accept optional {now:ISO} body to simulate time), birthday message on their birthday (month-day of `now`), welcome message on first stamp (idempotent: never send same automation twice to same customer on same day)
 - GET  /api/stats (owner) -> {customers,returning,returningPercent,visitsByHour:[24],visitsByWeekday:[7]}  (returning = customers with >=2 stamps)
+- GET /api/plan (owner) -> {plan:free|pro,requestedAt,clients}; POST /api/plan/request e-mails the administrators
+- Pro plan, owner (else 403 upgrade_required): GET /api/clients; PUT /api/clients/:id {name,email,birthday,marketing}; DELETE /api/clients/:id; POST /api/clients/email {ids(max 50),subject,body} -> {sent,skipped,failed}, "{name}" = client's name, only to clients who agreed and did not unsubscribe
+- POST /api/public/unsubscribe/:token (public)
+- Administrator (config admin_emails or server-only api/_app/admins.php, and account linked with Google; else 404): GET /api/admin/shops; GET /api/admin/shops/:id/clients; PUT /api/admin/shops/:id/plan {plan}
 ## Pages (English, i18n-ready)
 / landing (headline, features, price 29€/Monat, CTA), /login, /signup, /dashboard (stats, card editor, messages, staff), /staff (enter customerId or scan QR -> stamp/redeem), /card/[id] (visual stamp card with dots, reward, QR).
 ## Quality

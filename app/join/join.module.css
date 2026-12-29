@@ -12,3 +12,5 @@
 .submit:disabled { opacity: .6; cursor: wait; }
 .err { color: #B3261E; font-weight: 600; background: #FDECEA; border-radius: 14px; padding: 10px 14px; margin: 8px 0 0; }
 .note { color: var(--muted, #3A4160); text-align: center; }
+.check { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.4; padding: 10px 6px; cursor: pointer; }
+.check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--brand, #6D3BF5); }

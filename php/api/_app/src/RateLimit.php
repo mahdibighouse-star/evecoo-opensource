@@ -20,6 +20,8 @@ final class RateLimit
         'password_change' => [10, 900],
         'cron_ip' => [30, 3600],
         'connect_key' => [1200, 3600],
+        'client_email' => [500, 86400],
+        'unsubscribe_ip' => [60, 3600],
     ];
 
     /** Counts one hit; throws 429 (with Retry-After) when the count exceeds the limit. Limit N allows N hits. */

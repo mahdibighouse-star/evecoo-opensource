@@ -17,6 +17,9 @@
         <testsuite name="Loyalty">
             <directory>tests/Loyalty</directory>
         </testsuite>
+        <testsuite name="Clients">
+            <directory>tests/Clients</directory>
+        </testsuite>
         <testsuite name="Engage">
             <directory>tests/Engage</directory>
         </testsuite>
