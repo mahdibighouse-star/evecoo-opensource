@@ -26,6 +26,8 @@ type View = {
   icon: string | null;
   logo: string | null;
   stampImage: string | null;
+  wallpaper: string | null;
+  wallpaperImage: string | null;
 };
 
 export default function CardPage() {

@@ -10,6 +10,7 @@ defined('EVECOO') || exit;
  * One loyalty class per business (issuer.b_<businessId>), one loyalty object per customer (issuer.c_<customerId>).
  * saveUrl(): "Add to Google Wallet" link, a JWT signed with the service-account key that carries class + object inline.
  * sync(): after a stamp/redeem, PATCH the object's stamp count through the REST API (404 = never saved, ignored).
+ * syncClass(): after the owner edits the card, PATCH the class so cards already saved get the new logo, colour, wallpaper.
  * The private key is never logged or included in exception messages.
  */
 final class GoogleWallet
@@ -65,6 +66,24 @@ final class GoogleWallet
         if ($status < 200 || $status >= 300) throw new \RuntimeException('google wallet: HTTP ' . $status);
     }
 
+    /** Queues syncClass() for after the response; no-op when Google Wallet is off. */
+    public static function deferClassSync(string $businessId): void
+    {
+        if (self::enabled()) App::defer(static fn () => self::syncClass($businessId));
+    }
+
+    /** Pushes the shop's current design to Google. 404 = nobody saved this shop's card yet, ignored. */
+    public static function syncClass(string $businessId): void
+    {
+        $c = Card::getPublic($businessId);
+        $patch = self::classBody($businessId, ['cardName' => $c['name']] + $c);
+        unset($patch['id']);
+        $patch += ['heroImage' => null]; // back to plain colour: clear the old banner
+        [$status] = self::call('PATCH', self::API . '/loyaltyClass/' . rawurlencode(self::classId($businessId)), $patch);
+        if ($status === 404) return;
+        if ($status < 200 || $status >= 300) throw new \RuntimeException('google wallet: class HTTP ' . $status);
+    }
+
     public static function objectId(string $customerId): string
     {
         return self::issuer() . '.c_' . $customerId;
@@ -77,14 +96,33 @@ final class GoogleWallet
 
     private static function classBody(string $businessId, array $v): array
     {
-        return [
+        $body = [
             'id' => self::classId($businessId),
             'issuerName' => $v['businessName'],
             'programName' => $v['cardName'],
-            'programLogo' => ['sourceUri' => ['uri' => self::appUrl() . '/wallet-logo.png']],
+            'programLogo' => ['sourceUri' => ['uri' => self::logoUrl($businessId, $v)]],
             'hexBackgroundColor' => $v['color'],
             'reviewStatus' => 'UNDER_REVIEW',
         ];
+        if (WalletArt::available($v, 'hero.png')) $body['heroImage'] = ['sourceUri' => ['uri' => self::artUrl($businessId, $v, 'hero.png')]];
+        return $body;
+    }
+
+    /** The shop's own logo, else its first letter (Google requires a logo; it must never be another brand's). */
+    private static function logoUrl(string $businessId, array $v): string
+    {
+        if (WalletArt::available($v, 'logo.png')) return self::artUrl($businessId, $v, 'logo.png');
+        $c = preg_match('/[\p{L}\p{N}]/u', (string) $v['businessName'], $m) === 1 ? $m[0] : 'a';
+        $d = class_exists(\Normalizer::class) ? (string) \Normalizer::normalize($c, \Normalizer::FORM_D) : $c;
+        $c = strtolower($d[0] ?? 'a');
+        return self::appUrl() . '/wallet-letter/' . (preg_match('/^[a-z0-9]$/D', $c) === 1 ? $c : 'star') . '.png';
+    }
+
+    /** ?v= changes with the design, so Google fetches the new picture instead of its cached one. */
+    private static function artUrl(string $businessId, array $v, string $file): string
+    {
+        $ver = substr(hash('sha256', $file === 'logo.png' ? (string) $v['logo'] : $v['color'] . $v['wallpaper'] . $v['wallpaperImage']), 0, 10);
+        return self::appUrl() . '/api/index.php/public/card/' . rawurlencode($businessId) . '/' . $file . '?v=' . $ver;
     }
 
     private static function objectBody(string $businessId, array $v): array

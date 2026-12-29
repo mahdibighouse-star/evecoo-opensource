@@ -23,7 +23,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
 {
     private const TABLES = [
         'google_accounts', 'connect_orders', 'connect_customers', 'api_keys', 'password_resets', 'message_recipients', 'automation_log', 'messages', 'stamp_events', 'sessions', 'customers', 'users',
-        'card_assets', 'businesses', 'rate_limits',
+        'card_wallpapers', 'card_assets', 'businesses', 'rate_limits',
     ];
 
     private static ?string $configFile = null;

@@ -113,6 +113,17 @@
 .iconOpt > svg, .iconOpt > img { width: 100%; height: 100%; object-fit: contain; }
 .iconOpt:focus-within { outline: 2px solid var(--brand, #6D3BF5); outline-offset: 2px; }
 .iconOn { border-color: var(--brand, #6D3BF5); background: var(--brand-soft, #F1EBFE); }
+.palette { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.swatch { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border, #D7DDE7); cursor: pointer; }
+.swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--brand, #6D3BF5); }
+.swatch:focus-visible { outline: 2px solid var(--brand, #6D3BF5); outline-offset: 3px; }
+.paperGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px 10px; margin-bottom: 12px; }
+.paperOpt { position: relative; display: block; cursor: pointer; text-align: center; }
+.paperThumb { display: block; aspect-ratio: 4 / 3; border-radius: 12px; background-size: cover; background-position: center; box-shadow: 0 0 0 1px var(--border, #D7DDE7); }
+.paperOn { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--brand, #6D3BF5); }
+.paperOpt:focus-within .paperThumb { outline: 2px solid var(--brand, #6D3BF5); outline-offset: 5px; }
+.paperName { display: block; margin-top: 7px; font-size: .8rem; line-height: 1.2; }
+@media (min-width: 900px) { .previewWrap { position: sticky; top: 24px; } }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Join QR + printable poster (A5, see @page in app/globals.css) */

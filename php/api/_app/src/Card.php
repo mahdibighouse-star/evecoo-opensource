@@ -40,7 +40,9 @@ final class Card
             'UPDATE businesses SET card_name = ?, card_reward = ?, stamps_required = ?, card_color = ? WHERE id = ?',
             [$card['name'], $card['reward'], $card['stampsRequired'], $card['color'], $businessId],
         );
+        if (array_key_exists('businessName', $card)) Db::run('UPDATE businesses SET name = ? WHERE id = ?', [$card['businessName'], $businessId]);
         if (array_key_exists('icon', $card)) CardAssets::setIcon($businessId, $card['icon']);
+        if (array_key_exists('wallpaper', $card)) CardAssets::setWallpaper($businessId, $card['wallpaper']);
         return self::get($businessId);
     }
 }

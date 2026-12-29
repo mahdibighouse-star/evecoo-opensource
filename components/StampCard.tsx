@@ -33,12 +33,15 @@ export default function StampCard(p: {
   logo?: string | null;
   /** Owner-uploaded stamp image (data URL). */
   stampImage?: string | null;
+  /** Wallpaper image URL; null = plain colour. */
+  wallpaper?: string | null;
 }) {
   const ink = inkFor(p.color);
   const filled = Math.max(0, Math.min(p.stamps, p.stampsRequired));
   const style = { '--card-color': p.color, '--ink': ink } as CSSProperties;
   return (
     <div className={s.pass} style={style}>
+      {p.wallpaper && <div className={s.paper} style={{ backgroundImage: `url("${p.wallpaper}")`, '--photo': p.wallpaper.startsWith('data:') ? '14%' : '0%' } as CSSProperties} aria-hidden="true" />}
       <div className={s.head}>
         <div className={s.brand}>
           {p.logo

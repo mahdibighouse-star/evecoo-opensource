@@ -219,8 +219,10 @@ export function WalletPass(p: WalletPassProps) {
   const showQrFront = !flipOn;
   const label = p.ariaLabel ?? (v2 ? t('wallet.aria', { name: pass.name, a: k, b: n }) : undefined);
 
+  const paper = pass.wallpaper ? <div className="wp-paper" style={{ backgroundImage: `url("${pass.wallpaper}")`, '--photo': pass.wallpaper.startsWith('data:') ? '14%' : '0%' } as CSSProperties} aria-hidden="true" /> : null;
   const front = (
     <div className={`wp wp-front${compact ? ' is-compact' : ''}${progressOn ? ' has-prog' : ''}`} style={vars} aria-hidden={flipped || undefined} inert={flipped || undefined}>
+      {paper}
       <div className="wp-head">
         {mark}
         <b>{pass.name}</b>
@@ -273,7 +275,7 @@ export function WalletPass(p: WalletPassProps) {
       )}
       <div className="wp-fields">
         <span><small>{t('landing.passes.lblReward')}</small>{rewardText}</span>
-        <span><small>{t('landing.passes.lblBy')}</small>{t('common.appName')}</span>
+        {pass.slug !== 'custom' && <span><small>{t('landing.passes.lblBy')}</small>{t('common.appName')}</span>}
         {!progressOn && <span><small>{t('landing.passes.lblProg')}</small>{t('landing.passes.progress', { a: k, b: n })}</span>}
       </div>
       {chips.length > 0 && (
@@ -294,6 +296,7 @@ export function WalletPass(p: WalletPassProps) {
 
   const backFace = flipOn && (
     <div className="wp wp-back" style={vars} aria-hidden={!flipped || undefined} inert={!flipped || undefined}>
+      {paper}
       <div className="wp-head">
         {mark}
         <b>{pass.name}</b>

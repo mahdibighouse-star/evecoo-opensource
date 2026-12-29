@@ -47,6 +47,8 @@ export type PassLike = Omit<PassDef, 'slug' | 'strip' | 'mark' | 'visits' | 'str
   logo?: string | null;
   /** Owner-uploaded stamp image (data URL). */
   stampImage?: string | null;
+  /** Card wallpaper image URL (customer cards). */
+  wallpaper?: string | null;
 };
 // Reward copy: messages landing.passes.<slug>.reward
 

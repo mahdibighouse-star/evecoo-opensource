@@ -18,6 +18,12 @@ final class CardAssets
         'scissors', 'nail', 'lipstick', 'flower', 'carwash', 'paw', 'star',
     ];
     public const CUSTOM = 'custom';
+    /** Mirrors WALLPAPERS in lib/card-look.ts; art from scripts/gen-wallpapers.mjs. 'none' = plain colour. */
+    public const WALLPAPERS = [
+        'waves', 'aurora', 'dunes', 'leaves', 'silk', 'contours', 'zellige', 'scallops', 'terrazzo', 'confetti',
+        'sunburst', 'halftone', 'none',
+    ];
+    public const DEFAULT_WALLPAPER = 'waves';
     /** Decoded bytes; base64 of this fits the 64 KB JSON body limit. */
     public const MAX_BYTES = 45000;
 
@@ -42,20 +48,28 @@ final class CardAssets
         return $dataUrl;
     }
 
-    /** @return array{icon:?string,logo:?string,stampImage:?string} */
+    /** @return array{icon:?string,logo:?string,stampImage:?string,wallpaper:?string,wallpaperImage:?string} */
     public static function get(string $businessId): array
     {
         $r = Db::one('SELECT stamp_icon, logo, stamp_image FROM card_assets WHERE business_id = ?', [$businessId]);
+        $w = Db::one('SELECT wallpaper, image FROM card_wallpapers WHERE business_id = ?', [$businessId]);
         return [
             'icon' => $r['stamp_icon'] ?? null,
             'logo' => $r['logo'] ?? null,
             'stampImage' => $r['stamp_image'] ?? null,
+            'wallpaper' => $w['wallpaper'] ?? null,
+            'wallpaperImage' => $w['image'] ?? null,
         ];
     }
 
-    /** $kind: 'logo' | 'stamp'; null removes it. Caller validates the image. */
+    /** $kind: 'logo' | 'stamp' | 'wallpaper'; null removes it. Caller validates the image. */
     public static function setImage(string $businessId, string $kind, ?string $dataUrl): void
     {
+        if ($kind === 'wallpaper') {
+            Db::insertIgnore('card_wallpapers', ['business_id' => $businessId]);
+            Db::run('UPDATE card_wallpapers SET image = ? WHERE business_id = ?', [$dataUrl, $businessId]);
+            return;
+        }
         $col = self::COLUMNS[$kind] ?? throw new \InvalidArgumentException('bad kind');
         self::ensureRow($businessId);
         Db::run("UPDATE card_assets SET $col = ?, updated_at = ? WHERE business_id = ?", [$dataUrl, Time::nowIso(), $businessId]);
@@ -65,6 +79,12 @@ final class CardAssets
     {
         self::ensureRow($businessId);
         Db::run('UPDATE card_assets SET stamp_icon = ?, updated_at = ? WHERE business_id = ?', [$icon, Time::nowIso(), $businessId]);
+    }
+
+    public static function setWallpaper(string $businessId, ?string $name): void
+    {
+        Db::insertIgnore('card_wallpapers', ['business_id' => $businessId]);
+        Db::run('UPDATE card_wallpapers SET wallpaper = ? WHERE business_id = ?', [$name, $businessId]);
     }
 
     private static function ensureRow(string $businessId): void

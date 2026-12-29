@@ -142,4 +142,11 @@ CREATE TABLE IF NOT EXISTS google_accounts (
   google_sub TEXT NOT NULL PRIMARY KEY,
   user_id TEXT NOT NULL UNIQUE REFERENCES users (id),
   created_at TEXT NOT NULL
-)
+);
+
+-- Schema version 6: card wallpaper (library name, 'none', 'custom' = the owner's photo; no row or NULL = default).
+CREATE TABLE IF NOT EXISTS card_wallpapers (
+  business_id TEXT NOT NULL PRIMARY KEY REFERENCES businesses (id),
+  wallpaper TEXT NULL,
+  image TEXT NULL
+);

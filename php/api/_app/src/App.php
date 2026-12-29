@@ -156,7 +156,7 @@ final class App
             }
             return;
         }
-        $json = json_encode($res->data, self::JSON_FLAGS);
+        $json = $res->raw ?? json_encode($res->data, self::JSON_FLAGS);
         if ($json === false) {
             $res = self::internal(I18n::DEFAULT_LOCALE);
             $json = (string) json_encode($res->data, self::JSON_FLAGS);
