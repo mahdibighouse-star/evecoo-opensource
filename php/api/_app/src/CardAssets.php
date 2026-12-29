@@ -20,8 +20,8 @@ final class CardAssets
     public const CUSTOM = 'custom';
     /** Mirrors WALLPAPERS in lib/card-look.ts; art from scripts/gen-wallpapers.mjs. 'none' = plain colour. */
     public const WALLPAPERS = [
-        'waves', 'aurora', 'dunes', 'leaves', 'silk', 'contours', 'zellige', 'scallops', 'terrazzo', 'confetti',
-        'sunburst', 'halftone', 'none',
+        'waves', 'silk', 'marble', 'leather', 'coffee', 'flowers', 'leaves', 'zellige', 'wood',
+        'foil', 'dunes', 'lights', 'none',
     ];
     public const DEFAULT_WALLPAPER = 'waves';
     /** Decoded bytes; base64 of this fits the 64 KB JSON body limit. */
@@ -57,7 +57,8 @@ final class CardAssets
             'icon' => $r['stamp_icon'] ?? null,
             'logo' => $r['logo'] ?? null,
             'stampImage' => $r['stamp_image'] ?? null,
-            'wallpaper' => $w['wallpaper'] ?? null,
+            // A retired library name reads as the default, so the owner can still save the card.
+            'wallpaper' => in_array($w['wallpaper'] ?? null, [...self::WALLPAPERS, self::CUSTOM], true) ? $w['wallpaper'] : null,
             'wallpaperImage' => $w['image'] ?? null,
         ];
     }

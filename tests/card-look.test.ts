@@ -15,7 +15,7 @@ it('every wallpaper has its web art, wallet art, server entry and label', () => 
 
 it('picks the photo, the default or nothing', () => {
   expect(wallpaperUrl('custom', 'data:x')).toBe('data:x');
-  expect(wallpaperUrl('custom', null)).toBe('/wallpapers/waves.svg');
-  expect(wallpaperUrl(null, null)).toBe('/wallpapers/waves.svg');
+  expect(wallpaperUrl('custom', null)).toBe('/wallpapers/waves.webp');
+  expect(wallpaperUrl(null, null)).toBe('/wallpapers/waves.webp');
   expect(wallpaperUrl('none', 'data:x')).toBeNull();
 });

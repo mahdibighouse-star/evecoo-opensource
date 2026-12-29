@@ -118,10 +118,10 @@ final class GoogleWallet
         return self::appUrl() . '/wallet-letter/' . (preg_match('/^[a-z0-9]$/D', $c) === 1 ? $c : 'star') . '.png';
     }
 
-    /** ?v= changes with the design, so Google fetches the new picture instead of its cached one. */
+    /** ?v= changes with the design, so Google fetches the new picture instead of its cached one ('photo1': bump when the library art changes). */
     private static function artUrl(string $businessId, array $v, string $file): string
     {
-        $ver = substr(hash('sha256', $file === 'logo.png' ? (string) $v['logo'] : $v['color'] . $v['wallpaper'] . $v['wallpaperImage']), 0, 10);
+        $ver = substr(hash('sha256', $file === 'logo.png' ? (string) $v['logo'] : 'photo1' . $v['color'] . $v['wallpaper'] . $v['wallpaperImage']), 0, 10);
         return self::appUrl() . '/api/index.php/public/card/' . rawurlencode($businessId) . '/' . $file . '?v=' . $ver;
     }
 

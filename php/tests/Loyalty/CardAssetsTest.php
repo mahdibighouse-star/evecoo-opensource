@@ -133,6 +133,8 @@ final class CardAssetsTest extends TestCase
         $this->assertSame(400, $put('custom'), 'custom needs a photo');
         $this->req('PUT', '/api/card', $card, $b['token']);
         $this->assertSame('zellige', $this->req('GET', '/api/public/card/' . $b['businessId'])->data['wallpaper'], 'kept when not sent');
+        CardAssets::setWallpaper($b['businessId'], 'confetti');
+        $this->assertNull(CardAssets::get($b['businessId'])['wallpaper'], 'retired name reads as the default');
         $photo = self::url('image/png', self::PNG);
         $r = $this->req('PUT', '/api/card/image/wallpaper', ['data' => $photo], $b['token']);
         $this->assertSame(['custom', $photo], [$r->data['wallpaper'], $r->data['wallpaperImage']]);
