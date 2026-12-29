@@ -20,9 +20,10 @@ const SIDES = { logo: LOGO_SIDE, stamp: STAMP_SIDE, wallpaper: WALLPAPER_SIDE };
 type ImageKind = keyof typeof SIDES;
 const PALETTE = ['#0A1F4A', '#1F6F5B', '#0A6069', '#6D3BF5', '#7A1424', '#C4472D', '#3B2418', '#111111', '#E8B21A', '#E8C98E', '#F4B9CD', '#CDB8F0'];
 
-export default function CardEditor({ businessName }: { businessName: string }) {
+export default function CardEditor({ businessName, onRenamed }: { businessName: string; onRenamed: (name: string) => void }) {
   const { t } = useT();
   const [loaded, setLoaded] = useState(false);
+  const [shop, setShop] = useState(businessName);
   const [name, setName] = useState('');
   const [reward, setReward] = useState('');
   const [required, setRequired] = useState('10');
@@ -64,8 +65,10 @@ export default function CardEditor({ businessName }: { businessName: string }) {
     setError(null);
     setSaved(false);
     try {
-      apply(await api<Card>('/api/card', { method: 'PUT', body: { name, reward, stampsRequired: Number(required), color, icon, wallpaper } }));
+      apply(await api<Card>('/api/card', { method: 'PUT', body: { businessName: shop, name, reward, stampsRequired: Number(required), color, icon, wallpaper } }));
       setSaved(true);
+      setShop(shop.trim());
+      onRenamed(shop.trim());
       window.dispatchEvent(new Event('biome:card-saved'));
     } catch (e) {
       setError(errorText(t, e));
@@ -120,8 +123,14 @@ export default function CardEditor({ businessName }: { businessName: string }) {
         <div className={s.editor}>
           <form onSubmit={submit}>
             <div className="field">
+              <label className="label" htmlFor="card-shop">{t('dashboard.card.shop')}</label>
+              <input id="card-shop" className="input" value={shop} maxLength={100} required onChange={(e) => setShop(e.target.value)} aria-describedby="card-shop-hint" />
+              <p className={s.hint} id="card-shop-hint">{t('dashboard.card.shopHint')}</p>
+            </div>
+            <div className="field">
               <label className="label" htmlFor="card-name">{t('dashboard.card.name')}</label>
-              <input id="card-name" className="input" value={name} maxLength={60} required onChange={(e) => setName(e.target.value)} />
+              <input id="card-name" className="input" value={name} maxLength={60} required onChange={(e) => setName(e.target.value)} aria-describedby="card-name-hint" />
+              <p className={s.hint} id="card-name-hint">{t('dashboard.card.nameHint')}</p>
             </div>
             <div className="field">
               <label className="label" htmlFor="card-reward">{t('dashboard.card.reward')}</label>
@@ -215,7 +224,7 @@ export default function CardEditor({ businessName }: { businessName: string }) {
           <div className={s.previewWrap}>
             <div className={s.previewLabel}>{t('dashboard.card.preview')}</div>
             <StampCard
-              businessName={businessName}
+              businessName={shop}
               cardName={name}
               reward={reward}
               stampsRequired={total}

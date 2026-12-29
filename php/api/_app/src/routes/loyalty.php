@@ -19,6 +19,7 @@ return [
             'stampsRequired' => Validate::int($b, 'stampsRequired', 2, 20),
             'color' => Validate::hexColor($b, 'color'),
         ];
+        if (array_key_exists('businessName', $b)) $card['businessName'] = Validate::str($b, 'businessName', 1, 100);
         if (array_key_exists('icon', $b)) {
             $icon = $b['icon'];
             $ok = $icon === null || (is_string($icon) && in_array($icon, CardAssets::ICONS, true))

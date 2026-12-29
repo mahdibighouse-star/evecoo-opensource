@@ -131,4 +131,23 @@ final class GoogleWalletTest extends TestCase
         $this->req('PUT', '/api/card', $card + ['wallpaper' => 'none'], $b['token']);
         $this->assertNull(end($calls)[2]['heroImage'], 'plain colour clears the banner');
     }
+
+    public function testRenamingTheShopReachesGoogleAndStays(): void
+    {
+        $class = null;
+        GoogleWallet::setTransport(static function (string $m, string $url, array $h, string $body) use (&$class): array {
+            if (str_contains($url, '/loyaltyClass/')) $class = json_decode($body, true);
+            return str_contains($url, 'oauth2') ? [200, '{"access_token":"tok"}'] : [200, '{}'];
+        });
+        $b = $this->seedBusiness(['name' => 'Mortis']);
+        $other = $this->seedBusiness(['name' => 'Other']);
+        $card = ['name' => 'Club VIP', 'reward' => 'R', 'stampsRequired' => 5, 'color' => '#112233'];
+        $this->assertSame(200, $this->req('PUT', '/api/card', $card + ['businessName' => ' Chez Lina '], $b['token'])->status);
+        $this->assertSame(['Chez Lina', 'Club VIP'], [$class['issuerName'], $class['programName']]);
+        $this->assertSame(400, $this->req('PUT', '/api/card', $card + ['businessName' => '  '], $b['token'])->status);
+        $this->req('PUT', '/api/card', $card, $b['token']); // not sent: kept
+        $this->assertSame('Chez Lina', $this->req('GET', '/api/public/card/' . $b['businessId'])->data['businessName']);
+        $this->assertSame('Chez Lina', $this->req('GET', '/api/auth/me', null, $b['token'])->data['businessName']);
+        $this->assertSame('Other', $this->req('GET', '/api/public/card/' . $other['businessId'])->data['businessName']);
+    }
 }

@@ -22,7 +22,9 @@ const ICON: Record<(typeof NAV)[number], string> = { overview: 'overview', card:
 export default function DashboardPage() {
   const { t } = useT();
   const router = useRouter();
-  const { user, loading } = useSession('owner');
+  const { user: session, loading } = useSession('owner');
+  const [shopName, setShopName] = useState<string | null>(null); // renamed in the card editor
+  const user = session && { ...session, businessName: shopName ?? session.businessName };
 
   const [leaving, setLeaving] = useState(false);
   async function logout() {
@@ -69,7 +71,7 @@ export default function DashboardPage() {
           {user && (
             <>
               <Stats />
-              <CardEditor businessName={user.businessName} />
+              <CardEditor businessName={user.businessName} onRenamed={setShopName} />
               <Messages />
               <StaffManager />
               <JoinLink businessId={user.businessId} />
